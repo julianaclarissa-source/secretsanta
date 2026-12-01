@@ -42,3 +42,16 @@ Habilite o hook: `git config core.hooksPath .githooks`
 - [SPEC_MVP](docs/SPEC_MVP.md)
 - [TEST_MODE](docs/TEST_MODE.md)
 - [UAT_CHECKLIST](docs/UAT_CHECKLIST.md)
+
+## Deploy (staging)
+
+CI is green on `main`. Cloud Run / Cloudflare Pages workflows are gated on `ci.yml` and need repo secrets/vars copied from your MacroZap standard (`GCP_*`, `CLOUDFLARE_*`, Supabase, `DATABASE_URL`, `VITE_*`, etc.). Until those are set, local UAT is the path:
+
+```bash
+# terminal 1
+cd backend && source .venv/bin/activate && uvicorn app.main:app --reload --port 8000
+# terminal 2
+cd frontend && npm run dev
+```
+
+Then open http://localhost:5173 → **Criar grupo demo e continuar**.
