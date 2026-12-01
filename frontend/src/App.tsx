@@ -1,0 +1,54 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AppShell } from './components/layout/AppShell'
+import { AuthProvider, useAuth } from './features/auth/AuthContext'
+import { LoginPage } from './features/auth/LoginPage'
+import { HomePage } from './features/home/HomePage'
+import { GrupoInfoPage } from './features/groups/GrupoInfoPage'
+import { AdminPage } from './features/admin/AdminPage'
+import { ProfilePage } from './features/profile/ProfilePage'
+import { UserPage } from './features/user/UserPage'
+import { SinoPage } from './features/notifications/SinoPage'
+import {
+  ContatoPage,
+  FaqPage,
+  PrivacidadePage,
+  SobrePage,
+} from './features/legal/LegalPages'
+
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) {
+    return <div className="grid min-h-screen place-items-center text-ink/60">Carregando…</div>
+  }
+  if (!user) return <Navigate to="/login" replace />
+  return children
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/sobre" element={<SobrePage />} />
+        <Route path="/faq" element={<FaqPage />} />
+        <Route path="/contato" element={<ContatoPage />} />
+        <Route path="/privacidade" element={<PrivacidadePage />} />
+        <Route
+          element={
+            <PrivateRoute>
+              <AppShell />
+            </PrivateRoute>
+          }
+        >
+          <Route path="/" element={<HomePage />} />
+          <Route path="/grupo" element={<GrupoInfoPage />} />
+          <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/user" element={<UserPage />} />
+          <Route path="/sino" element={<SinoPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
+  )
+}

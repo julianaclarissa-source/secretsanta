@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend deps
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Backend lint & compile
+        working-directory: backend
+        run: |
+          python -m compileall app
+          ruff check app tests
+
+      - name: Backend tests
+        working-directory: backend
+        env:
+          APP_ENV: test
+          ALLOW_TEST_AUTH: "true"
+          ENABLE_TEST_SEED: "true"
+          SUPABASE_JWT_SECRET: test-secret
+        run: pytest -q
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Frontend install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend lint, test, build
+        working-directory: frontend
+        env:
+          VITE_ALLOW_TEST_AUTH: "true"
+          VITE_API_URL: http://localhost:8000/api
+        run: |
+          npm run lint
+          npm test
+          npm run build
