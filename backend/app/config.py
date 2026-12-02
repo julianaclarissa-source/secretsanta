@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     enable_test_seed: bool = False
     demo_password: str = "demo-password-123"
 
+    # Protects cron/job endpoints (complete-groups, daily digest)
+    job_secret: str = "dev-job-secret-change-me"
+
+    # Simple in-memory rate limit (requests per minute per client key)
+    rate_limit_per_minute: int = 120
+
     # When true (tests/dev without Supabase), accept Bearer test:<user_id>
     allow_test_auth: bool = False
 

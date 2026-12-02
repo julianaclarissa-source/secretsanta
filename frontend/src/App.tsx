@@ -14,6 +14,7 @@ import {
   PrivacidadePage,
   SobrePage,
 } from './features/legal/LegalPages'
+import { InviteAcceptPage } from './features/groups/InviteAcceptPage'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -29,6 +30,7 @@ export default function App() {
     <AuthProvider>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/convite/:token" element={<InviteAcceptPage />} />
         <Route path="/sobre" element={<SobrePage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contato" element={<ContatoPage />} />

@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.config import get_settings
 from app.draw.algorithm import Restriction, draw_derangement, max_restrictions, validate_draw_config
 from app.models import (
     DrawExclusion,
@@ -481,11 +482,16 @@ def create_invites_for_targets(
                 body="Você foi convidado para um Amigo Secreto.",
                 group_id=group.id,
             )
+            link = f"{get_settings().frontend_url.rstrip('/')}/convite/{inv.token}"
             notify_operational(
                 db,
                 profile,
                 subject=f"Convite — {group.name}",
-                html=f"<p>Você foi convidado para <b>{group.name}</b>. Código: {group.invite_code}</p>",
+                html=(
+                    f"<p>Você foi convidado para <b>{group.name}</b>.</p>"
+                    f"<p><a href=\"{link}\">Aceitar convite</a></p>"
+                    f"<p>Ou use o código: <b>{group.invite_code}</b></p>"
+                ),
                 template="invite",
             )
         created.append(inv)

@@ -58,6 +58,8 @@ jobs:
             SUPABASE_JWT_SECRET=${{ secrets.SUPABASE_JWT_SECRET }}
             RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
             EMAIL_FROM=${{ vars.EMAIL_FROM }}
+            JOB_SECRET=${{ secrets.JOB_SECRET }}
+            RATE_LIMIT_PER_MINUTE=${{ vars.RATE_LIMIT_PER_MINUTE }}
 
       - name: Smoke health check
         run: |

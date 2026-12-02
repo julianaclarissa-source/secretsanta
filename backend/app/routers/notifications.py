@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.deps import get_current_user
+from app.auth.jobs import require_job_secret
 from app.database import get_db
 from app.models import Notification, Profile
 from app.schemas import MessageOut, NotificationOut
@@ -56,7 +57,10 @@ def mark_all_read(
 
 
 @router.post("/run-daily-digest", response_model=MessageOut)
-def run_daily_digest(db: Session = Depends(get_db)):
+def run_daily_digest(
+    db: Session = Depends(get_db),
+    _: None = Depends(require_job_secret),
+):
     """Internal/cron endpoint: consolidate digest_pending into one neutral email."""
     pending = db.scalars(
         select(Notification).where(Notification.digest_pending.is_(True))

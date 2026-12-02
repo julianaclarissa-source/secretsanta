@@ -27,6 +27,21 @@ export function HomePage() {
 
   useEffect(() => {
     load().catch(() => undefined)
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (code) {
+      setInviteCode(code.toUpperCase())
+      api('/groups/accept', {
+        method: 'POST',
+        body: JSON.stringify({ invite_code: code }),
+      })
+        .then(async () => {
+          setMsg('Convite aceito via link!')
+          window.history.replaceState({}, '', '/')
+          await load()
+        })
+        .catch(() => undefined)
+    }
   }, [])
 
   useEffect(() => {
@@ -89,6 +104,7 @@ export function HomePage() {
 
       <HoldToReveal
         assignment={assignment}
+        drawAt={groups.find((g) => g.id === selected)?.draw_at}
         onFirstReveal={async () => {
           if (!selected) return
           const a = await api<Assignment>(`/groups/${selected}/my-assignment/reveal`, {

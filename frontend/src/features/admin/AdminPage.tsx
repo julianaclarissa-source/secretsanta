@@ -31,6 +31,10 @@ export function AdminPage() {
   const [personB, setPersonB] = useState('')
   const [msg, setMsg] = useState('')
   const [seedOn, setSeedOn] = useState(false)
+  const [assistedReveal, setAssistedReveal] = useState<{
+    nickname: string
+    motto?: string | null
+  } | null>(null)
 
   const adminGroups = useMemo(() => groups.filter((g) => g.my_role === 'admin'), [groups])
   const current = adminGroups.find((g) => g.id === gid)
@@ -182,10 +186,17 @@ export function AdminPage() {
                   Cancelar sorteio
                 </button>
                 <div className="rounded-xl bg-mist px-3 py-2 text-sm">
-                  Convite: <b>{current.invite_code}</b> ·{' '}
+                  Convite: <b>{current.invite_code}</b> · link{' '}
                   <a
                     className="text-pine underline"
-                    href={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(current.invite_code)}`}
+                    href={`${window.location.origin}/?code=${current.invite_code}`}
+                  >
+                    {window.location.origin}/?code={current.invite_code}
+                  </a>
+                  {' · '}
+                  <a
+                    className="text-pine underline"
+                    href={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`${window.location.origin}/?code=${current.invite_code}`)}`}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -330,21 +341,37 @@ export function AdminPage() {
                     <td>{m.email}</td>
                     <td>{m.status}</td>
                     <td>
-                      {m.status === 'invited' && (
-                        <button
-                          type="button"
-                          className="text-pine underline"
-                          onClick={async () => {
-                            await api(
-                              `/groups/${gid}/members/${m.profile.id}/assisted-confirm`,
-                              { method: 'POST' },
-                            )
-                            await loadGroup(gid)
-                          }}
-                        >
-                          Confirmar pelo participante
-                        </button>
-                      )}
+                      <div className="flex flex-col gap-1">
+                        {m.status === 'invited' && (
+                          <button
+                            type="button"
+                            className="text-pine underline"
+                            onClick={async () => {
+                              await api(
+                                `/groups/${gid}/members/${m.profile.id}/assisted-confirm`,
+                                { method: 'POST' },
+                              )
+                              await loadGroup(gid)
+                            }}
+                          >
+                            Confirmar pelo participante
+                          </button>
+                        )}
+                        {m.assisted_confirm && current?.status === 'drawn' && (
+                          <button
+                            type="button"
+                            className="text-berry underline"
+                            onClick={async () => {
+                              const a = await api<{
+                                receiver: { nickname: string; motto?: string | null }
+                              }>(`/groups/${gid}/admin/assisted-reveal/${m.profile.id}`)
+                              setAssistedReveal(a.receiver)
+                            }}
+                          >
+                            Ver quem tirou (offline)
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -385,6 +412,25 @@ export function AdminPage() {
             </ul>
           </section>
         </>
+      )}
+      {assistedReveal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4">
+          <div className="max-w-sm rounded-2xl bg-white p-6 shadow-soft">
+            <h3 className="font-display text-xl text-pineDeep">Revelação assistida</h3>
+            <p className="mt-2 text-sm text-ink/70">
+              Resultado do participante offline (registrado no log de auditoria):
+            </p>
+            <p className="mt-4 font-display text-2xl">{assistedReveal.nickname}</p>
+            {assistedReveal.motto && <p className="text-sm text-ink/60">{assistedReveal.motto}</p>}
+            <button
+              type="button"
+              className="mt-4 rounded-xl bg-pine px-4 py-2 text-white"
+              onClick={() => setAssistedReveal(null)}
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
       )}
       {msg && <p className="text-sm text-pine">{msg}</p>}
     </div>

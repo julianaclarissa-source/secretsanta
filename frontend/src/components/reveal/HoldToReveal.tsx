@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { Assignment } from '../../api/types'
+import { Countdown } from './Countdown'
 
 type Props = {
   assignment: Assignment | null
   loading?: boolean
+  drawAt?: string | null
   onFirstReveal?: () => void | Promise<void>
 }
 
@@ -35,7 +37,7 @@ function ReceiverCard({
   )
 }
 
-export function HoldToReveal({ assignment, loading, onFirstReveal }: Props) {
+export function HoldToReveal({ assignment, loading, drawAt, onFirstReveal }: Props) {
   const [holding, setHolding] = useState(false)
   const [scratching, setScratching] = useState(false)
   const [faceFading, setFaceFading] = useState(false)
@@ -46,11 +48,7 @@ export function HoldToReveal({ assignment, loading, onFirstReveal }: Props) {
     return <div className="rounded-2xl bg-mist/80 p-6 text-sm text-ink/60">Carregando revelação…</div>
   }
   if (!assignment) {
-    return (
-      <div className="rounded-2xl border border-dashed border-pine/30 bg-white/50 p-6 text-sm text-ink/70">
-        O sorteio ainda não aconteceu. Aguarde a contagem regressiva.
-      </div>
-    )
+    return <Countdown targetIso={drawAt} />
   }
 
   const showHoldContent = firstDone && holding
