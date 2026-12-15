@@ -56,7 +56,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_ALLOW_TEST_AUTH: "true"
-          VITE_API_URL: http://localhost:8000/api
+          VITE_API_URL: http://localhost:8088/api
         run: |
           npm run lint
           npm test

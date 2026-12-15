@@ -17,7 +17,7 @@ cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8088
 
 # Frontend
 cd frontend
@@ -26,7 +26,9 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173 — em modo teste, use **Criar grupo demo e continuar**.
+Ou num comando só: `./dev.sh`
+
+Abra **http://localhost:5188** (porta dedicada; API em **:8088**) — em modo teste, use **Criar grupo demo e continuar**.
 
 ## Testes
 
@@ -48,10 +50,7 @@ Habilite o hook: `git config core.hooksPath .githooks`
 CI is green on `main`. Cloud Run / Cloudflare Pages workflows are gated on `ci.yml` and need repo secrets/vars copied from your MacroZap standard (`GCP_*`, `CLOUDFLARE_*`, Supabase, `DATABASE_URL`, `VITE_*`, etc.). Until those are set, local UAT is the path:
 
 ```bash
-# terminal 1
-cd backend && source .venv/bin/activate && uvicorn app.main:app --reload --port 8000
-# terminal 2
-cd frontend && npm run dev
+./dev.sh
 ```
 
-Then open http://localhost:5173 → **Criar grupo demo e continuar**.
+Then open **http://localhost:5188** → **Criar grupo demo e continuar** (API on `:8088`).

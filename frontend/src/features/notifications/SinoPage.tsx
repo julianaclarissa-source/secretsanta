@@ -32,7 +32,7 @@ export function SinoPage() {
         {items.map((n) => (
           <li
             key={n.id}
-            className={`rounded-2xl p-4 shadow-soft ${n.read ? 'bg-white/50' : 'bg-white'}`}
+            className={`rounded-2xl p-4 shadow-soft ${n.read ? 'bg-frost0' : 'bg-white'}`}
           >
             <div className="flex items-start justify-between gap-3">
               <div>

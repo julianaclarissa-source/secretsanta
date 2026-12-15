@@ -37,5 +37,8 @@ def get_db() -> Generator[Session, None, None]:
 
 def init_db() -> None:
     from app import models  # noqa: F401
+    from app.services.schema_migrate import ensure_group_member_wishlist, ensure_profile_password_hash
 
     Base.metadata.create_all(bind=engine)
+    ensure_group_member_wishlist()
+    ensure_profile_password_hash()

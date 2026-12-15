@@ -26,7 +26,7 @@ export function Countdown({ targetIso }: { targetIso: string | null | undefined 
 
   if (!targetIso) {
     return (
-      <div className="rounded-2xl border border-dashed border-pine/30 bg-white/50 p-6 text-sm text-ink/70">
+      <div className="rounded-2xl border border-dashed border-pine/30 bg-frost0 p-6 text-sm text-ink/70">
         O sorteio ainda não aconteceu. Aguarde o administrador disparar o sorteio.
       </div>
     )
@@ -34,7 +34,7 @@ export function Countdown({ targetIso }: { targetIso: string | null | undefined 
 
   const remaining = new Date(targetIso).getTime() - now
   return (
-    <div className="rounded-2xl border border-dashed border-pine/30 bg-white/50 p-6 text-sm text-ink/70">
+    <div className="rounded-2xl border border-dashed border-pine/30 bg-frost0 p-6 text-sm text-ink/70">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pine">Contagem regressiva</p>
       <p className="mt-2 font-display text-2xl text-pineDeep">{formatRemaining(remaining)}</p>
       <p className="mt-1 text-ink/50">até a data programada do sorteio</p>

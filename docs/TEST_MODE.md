@@ -8,11 +8,11 @@ Disponível apenas quando `ENABLE_TEST_SEED=true` e `APP_ENV` ≠ `production`.
 cd backend
 source .venv/bin/activate
 export ENABLE_TEST_SEED=true ALLOW_TEST_AUTH=true APP_ENV=development
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8088
 ```
 
 ```bash
-curl -X POST http://localhost:8000/api/seed/demo \
+curl -X POST http://localhost:8088/api/seed/demo \
   -H 'Content-Type: application/json' \
   -d '{"n_bots":8,"state":"pre_draw","with_exclusions":true}'
 ```

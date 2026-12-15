@@ -1,24 +1,110 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  color: #1a1410;
-  background: #f7f1e8;
+  --ink: #050505;
+  --forest: #0b5c3c;
+  --pine: #0d6b45;
+  --pineBright: #12855a;
+  --berry: #e11d2e;
+  --frost: #f0f2f5;
+  --line: #ced0d4;
+  --muted: #65676b;
+  color: var(--ink);
+  background: #f0f2f5;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: 'Source Sans 3', system-ui, sans-serif;
-  background:
-    radial-gradient(ellipse at top left, rgba(31, 77, 58, 0.12), transparent 45%),
-    radial-gradient(ellipse at bottom right, rgba(155, 44, 44, 0.1), transparent 40%),
-    linear-gradient(180deg, #f7f1e8 0%, #efe6d8 100%);
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+  background: #f0f2f5;
+  color: var(--ink);
 }
 
 #root {
   min-height: 100vh;
+}
+
+@layer components {
+  .panel {
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  .btn-primary {
+    border-radius: 999px;
+    background: var(--berry);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    font-weight: 700;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.05);
+  }
+  .btn-primary:active {
+    transform: scale(0.99);
+  }
+
+  .btn-accent {
+    border-radius: 999px;
+    background: var(--forest);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    font-weight: 700;
+  }
+  .btn-accent:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn-ghost {
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    padding: 0.7rem 1.2rem;
+    font-weight: 700;
+  }
+  .btn-ghost:hover {
+    background: var(--frost);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 0.7rem 0.85rem;
+    outline: none;
+  }
+  .field::placeholder {
+    color: #9ca3af;
+  }
+  .field:focus {
+    border-color: var(--pine);
+    box-shadow: 0 0 0 3px rgba(13, 107, 69, 0.12);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .accent-bar {
+    height: 3px;
+    background: var(--berry);
+  }
 }

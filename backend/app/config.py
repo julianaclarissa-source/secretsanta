@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     app_env: str = "development"  # development | staging | production | test
     app_name: str = "Amigo Secreto"
     api_prefix: str = "/api"
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5188,http://127.0.0.1:5188"
 
     database_url: str = "sqlite:///./amigo_secreto.db"
 
@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     resend_api_key: str = ""
     email_from: str = "Amigo Secreto <noreply@amigosecreto.local>"
-    frontend_url: str = "http://localhost:5173"
+    frontend_url: str = "http://localhost:5188"
 
     enable_test_seed: bool = False
     demo_password: str = "demo-password-123"

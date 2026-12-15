@@ -1,4 +1,4 @@
-import { Bell, Gift, Home, Settings, Shield, User, Users } from 'lucide-react'
+import { Bell, Gift, Home, MessageCircle, Shield, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthContext'
 import { useEffect, useState } from 'react'
@@ -6,14 +6,15 @@ import { api } from '../../api/client'
 import type { Group, Notification } from '../../api/types'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `px-3 py-2 text-sm font-semibold transition ${
-    isActive ? 'text-pine border-b-2 border-pine' : 'text-ink/70 hover:text-ink'
+  `rounded-full px-3 py-2 text-sm font-bold transition ${
+    isActive ? 'bg-[#e4e6eb] text-[#050505]' : 'text-[#65676b] hover:bg-[#f0f2f5] hover:text-[#050505]'
   }`
 
 export function AppShell() {
   const { user, logout } = useAuth()
   const [unread, setUnread] = useState(0)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [hasActive, setHasActive] = useState(true)
 
   useEffect(() => {
     if (!user) return
@@ -21,38 +22,51 @@ export function AppShell() {
       .then((n) => setUnread(n.filter((x) => !x.read).length))
       .catch(() => undefined)
     api<Group[]>('/groups')
-      .then((g) => setIsAdmin(g.some((x) => x.my_role === 'admin')))
+      .then((g) => {
+        setIsAdmin(g.some((x) => x.my_role === 'admin'))
+        setHasActive(g.some((x) => ['draft', 'active', 'drawn'].includes(x.status)))
+      })
       .catch(() => undefined)
   }, [user])
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-snow/90 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-[#f0f2f5]">
+      <header className="sticky top-0 z-40 border-b border-[#ced0d4] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="font-display text-2xl font-bold text-pineDeep tracking-tight">
-            Amigo Secreto
+          <Link to="/" className="flex items-center gap-2">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-berry text-white">
+              <Gift size={16} />
+            </span>
+            <span className="font-display text-lg font-bold">
+              <span className="text-forest">Amigo</span>{' '}
+              <span className="text-berry">Secreto</span>
+            </span>
           </Link>
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden items-center gap-1 md:flex">
             <NavLink to="/" end className={linkClass}>
-              <span className="inline-flex items-center gap-1"><Home size={16} /> Home</span>
+              <span className="inline-flex items-center gap-1.5"><Home size={15} /> Home</span>
+            </NavLink>
+            <NavLink to="/chat" className={linkClass}>
+              <span className="inline-flex items-center gap-1.5"><MessageCircle size={15} /> Chat</span>
             </NavLink>
             <NavLink to="/grupo" className={linkClass}>
-              <span className="inline-flex items-center gap-1"><Users size={16} /> Grupo Info</span>
+              <span className="inline-flex items-center gap-1.5"><Users size={15} /> Grupos</span>
             </NavLink>
             <NavLink to="/perfil" className={linkClass}>
-              <span className="inline-flex items-center gap-1"><Gift size={16} /> Meu Perfil</span>
+              <span className="inline-flex items-center gap-1.5"><Gift size={15} /> Meu perfil</span>
             </NavLink>
             {isAdmin && (
               <NavLink to="/admin" className={linkClass}>
-                <span className="inline-flex items-center gap-1"><Shield size={16} /> Admin</span>
+                <span className="inline-flex items-center gap-1.5"><Shield size={15} /> Admin</span>
               </NavLink>
             )}
-            <NavLink to="/user" className={linkClass}>
-              <span className="inline-flex items-center gap-1"><User size={16} /> User</span>
-            </NavLink>
           </nav>
-          <div className="flex items-center gap-3">
-            <Link to="/sino" className="relative rounded-full p-2 hover:bg-mist" aria-label="Notificações">
+          <div className="flex items-center gap-2">
+            <Link
+              to="/sino"
+              className="relative rounded-full p-2 text-muted hover:bg-[#f0f2f5] hover:text-ink"
+              aria-label="Central de notificações"
+            >
               <Bell size={20} />
               {unread > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[10px] font-bold text-white">
@@ -63,18 +77,26 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => logout()}
-              className="text-xs font-semibold text-ink/60 hover:text-ink"
+              className="rounded-full px-2 py-1 text-xs font-bold text-muted hover:text-ink"
             >
               Sair
             </button>
           </div>
         </div>
-        <nav className="flex md:hidden gap-1 overflow-x-auto border-t border-ink/5 px-2 py-1">
+        {!hasActive && (
+          <div className="border-t border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
+            Você não tem grupo ativo.{' '}
+            <Link to="/" className="font-bold underline">
+              Criar Grupo
+            </Link>
+          </div>
+        )}
+        <nav className="flex gap-1 overflow-x-auto border-t border-[#e4e6eb] px-2 py-1 md:hidden">
           <NavLink to="/" end className={linkClass}>Home</NavLink>
-          <NavLink to="/grupo" className={linkClass}>Grupo</NavLink>
+          <NavLink to="/chat" className={linkClass}>Chat</NavLink>
+          <NavLink to="/grupo" className={linkClass}>Grupos</NavLink>
           <NavLink to="/perfil" className={linkClass}>Perfil</NavLink>
           {isAdmin && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
-          <NavLink to="/user" className={linkClass}>User</NavLink>
         </nav>
       </header>
 
@@ -82,16 +104,17 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-ink/10 bg-pineDeep text-snow">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm">
-          <p className="font-display text-lg">Amigo Secreto</p>
-          <div className="flex flex-wrap gap-4 text-snow/80">
-            <Link to="/sobre" className="hover:text-white">Sobre o Site</Link>
-            <Link to="/faq" className="hover:text-white">Ajuda / FAQ</Link>
-            <Link to="/contato" className="hover:text-white">Contato</Link>
-            <Link to="/privacidade" className="hover:text-white">Privacidade & Cookies</Link>
+      <footer className="mt-auto border-t border-[#ced0d4] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
+          <p className="font-display font-bold text-ink">
+            <span className="text-forest">Amigo</span> <span className="text-berry">Secreto</span>
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Link to="/sobre" className="hover:text-ink">Sobre o Site</Link>
+            <Link to="/faq" className="hover:text-ink">Ajuda / FAQ</Link>
+            <Link to="/contato" className="hover:text-ink">Contato</Link>
+            <Link to="/privacidade" className="hover:text-ink">Privacidade & Cookies</Link>
           </div>
-          <Settings className="opacity-0" size={1} />
         </div>
       </footer>
     </div>

@@ -6,8 +6,8 @@ import { HomePage } from './features/home/HomePage'
 import { GrupoInfoPage } from './features/groups/GrupoInfoPage'
 import { AdminPage } from './features/admin/AdminPage'
 import { ProfilePage } from './features/profile/ProfilePage'
-import { UserPage } from './features/user/UserPage'
 import { SinoPage } from './features/notifications/SinoPage'
+import { ChatPage } from './features/chat/ChatPage'
 import {
   ContatoPage,
   FaqPage,
@@ -43,11 +43,13 @@ export default function App() {
           }
         >
           <Route path="/" element={<HomePage />} />
+          <Route path="/chat" element={<ChatPage />} />
           <Route path="/grupo" element={<GrupoInfoPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/admin" element={<AdminPage />} />
-          <Route path="/user" element={<UserPage />} />
+          <Route path="/user" element={<Navigate to="/perfil" replace />} />
           <Route path="/sino" element={<SinoPage />} />
+
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

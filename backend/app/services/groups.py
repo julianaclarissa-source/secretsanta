@@ -54,12 +54,12 @@ def require_admin(db: Session, group_id: str, user: Profile) -> tuple[Group, Gro
 def create_group(db: Session, admin: Profile, data) -> Group:
     group = Group(
         name=data.name,
-        cover_url=data.cover_url,
+        cover_url=getattr(data, "cover_url", None),
         invite_code=new_invite_code(),
-        draw_at=data.draw_at,
-        delivery_at=data.delivery_at,
+        draw_at=getattr(data, "draw_at", None),
+        delivery_at=getattr(data, "delivery_at", None),
         reveal_mode=RevealMode(data.reveal_mode)
-        if data.reveal_mode in RevealMode.__members__
+        if getattr(data, "reveal_mode", None) in RevealMode.__members__
         else RevealMode.scratch,
         status=GroupStatus.active,
         admin_id=admin.id,
@@ -81,14 +81,108 @@ def create_group(db: Session, admin: Profile, data) -> Group:
     return group
 
 
-def public_profile(p: Profile):
+def clone_group(
+    db: Session,
+    source: Group,
+    admin: Profile,
+    *,
+    name: str,
+    draw_at: datetime | None = None,
+    delivery_at: datetime | None = None,
+) -> Group:
+    """Create a new active group from a past/current one: members + exclusions, no draw."""
+    new_group = Group(
+        name=name.strip() or f"Cópia de {source.name}",
+        cover_url=source.cover_url,
+        invite_code=new_invite_code(),
+        draw_at=draw_at,
+        delivery_at=delivery_at,
+        reveal_mode=source.reveal_mode,
+        status=GroupStatus.active,
+        admin_id=admin.id,
+        exclude_pairs_from_group_id=source.id,
+    )
+    db.add(new_group)
+    db.flush()
+    db.add(
+        GroupMember(
+            group_id=new_group.id,
+            profile_id=admin.id,
+            role=MemberRole.admin,
+            status=MemberStatus.accepted,
+            joined_at=datetime.now(timezone.utc),
+        )
+    )
+
+    members = db.scalars(
+        select(GroupMember).where(
+            GroupMember.group_id == source.id,
+            GroupMember.status.in_([MemberStatus.accepted, MemberStatus.invited]),
+            GroupMember.profile_id != admin.id,
+        )
+    ).all()
+    for m in members:
+        db.add(
+            GroupMember(
+                group_id=new_group.id,
+                profile_id=m.profile_id,
+                role=MemberRole.member,
+                status=MemberStatus.invited,
+            )
+        )
+
+    # Copy exclusion pairs (new restriction ids)
+    import uuid
+
+    edges = db.scalars(select(DrawExclusion).where(DrawExclusion.group_id == source.id)).all()
+    by_rid: dict[str, list[DrawExclusion]] = {}
+    for e in edges:
+        by_rid.setdefault(e.restriction_id, []).append(e)
+    member_ids = {admin.id} | {m.profile_id for m in members}
+    for old_edges in by_rid.values():
+        a = old_edges[0].giver_id
+        b = old_edges[0].forbidden_receiver_id
+        if a not in member_ids or b not in member_ids:
+            continue
+        rid = str(uuid.uuid4())
+        for e in old_edges:
+            if e.giver_id in member_ids and e.forbidden_receiver_id in member_ids:
+                db.add(
+                    DrawExclusion(
+                        group_id=new_group.id,
+                        giver_id=e.giver_id,
+                        forbidden_receiver_id=e.forbidden_receiver_id,
+                        restriction_id=rid,
+                    )
+                )
+
+    log_event(
+        db,
+        group_id=new_group.id,
+        event_type="group_cloned",
+        actor_id=admin.id,
+        details=source.id,
+    )
+    db.commit()
+    db.refresh(new_group)
+    return new_group
+
+
+def public_profile(p: Profile, wishlist_override: str | None = None):
     return {
         "id": p.id,
         "nickname": p.nickname,
         "photo_url": p.photo_url,
         "motto": p.motto,
-        "wishlist": p.wishlist,
+        "wishlist": wishlist_override if wishlist_override is not None else (p.wishlist or ""),
     }
+
+
+def member_wishlist_text(member: GroupMember) -> str:
+    """Prefer per-group wishlist; fall back to profile global wishlist."""
+    if member.wishlist and member.wishlist.strip():
+        return member.wishlist
+    return member.profile.wishlist or "" if member.profile else ""
 
 
 def list_my_groups(db: Session, user: Profile) -> list[dict]:
@@ -116,8 +210,10 @@ def list_my_groups(db: Session, user: Profile) -> list[dict]:
                 "admin_id": g.admin_id,
                 "my_role": m.role.value,
                 "my_status": m.status.value,
+                "created_at": g.created_at,
             }
         )
+    out.sort(key=lambda x: x.get("created_at") or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
     return out
 
 
@@ -293,6 +389,8 @@ def run_draw(
             )
         )
     group.status = GroupStatus.drawn
+    if group.draw_at is None:
+        group.draw_at = datetime.now(timezone.utc)
     log_event(db, group_id=group.id, event_type="draw_run", actor_id=admin.id, details=run.id)
 
     for pid in participants:
@@ -317,6 +415,54 @@ def run_draw(
     db.commit()
     db.refresh(run)
     return run
+
+
+def delete_group(
+    db: Session,
+    group: Group,
+    admin: Profile,
+    *,
+    justification: str | None = None,
+) -> None:
+    """Cancel/delete the whole group event (admin only). Soft-cancels; history kept."""
+    if group.status == GroupStatus.cancelled:
+        raise HTTPException(status_code=400, detail="Grupo já foi cancelado")
+    if group.status == GroupStatus.drawn:
+        run = db.scalar(
+            select(DrawRun).where(DrawRun.group_id == group.id, DrawRun.active.is_(True))
+        )
+        if run:
+            run.active = False
+            run.cancellation_justification = justification or "Grupo cancelado"
+            run.cancelled_at = datetime.now(timezone.utc)
+            db.query(DrawResult).filter(DrawResult.draw_run_id == run.id).delete()
+            db.query(Reveal).filter(Reveal.group_id == group.id).delete()
+
+    group.status = GroupStatus.cancelled
+    reason = justification or f"O admin cancelou o grupo {group.name}."
+    log_event(
+        db,
+        group_id=group.id,
+        event_type="group_cancelled",
+        actor_id=admin.id,
+        details=reason,
+    )
+    members = db.scalars(
+        select(GroupMember).where(
+            GroupMember.group_id == group.id,
+            GroupMember.status.in_([MemberStatus.accepted, MemberStatus.invited]),
+        )
+    ).all()
+    for m in members:
+        create_notification(
+            db,
+            user_id=m.profile_id,
+            type="group_cancelled",
+            title="Grupo cancelado",
+            body=reason,
+            group_id=group.id,
+        )
+    db.commit()
 
 
 def cancel_draw(db: Session, group: Group, admin: Profile, justification: str | None) -> None:
@@ -373,15 +519,57 @@ def my_assignment(db: Session, group: Group, user: Profile) -> dict:
     if not result:
         raise HTTPException(status_code=404, detail="Você não está no sorteio")
     receiver = db.get(Profile, result.receiver_id)
+    recv_member = db.scalar(
+        select(GroupMember).where(
+            GroupMember.group_id == group.id,
+            GroupMember.profile_id == result.receiver_id,
+        )
+    )
+    wl = member_wishlist_text(recv_member) if recv_member else (receiver.wishlist if receiver else "")
     reveal = db.scalar(
         select(Reveal).where(Reveal.group_id == group.id, Reveal.profile_id == user.id)
     )
     return {
         "group_id": group.id,
-        "receiver": public_profile(receiver),
+        "receiver": public_profile(receiver, wishlist_override=wl),
         "first_revealed_at": reveal.first_revealed_at if reveal else None,
         "reveal_mode": group.reveal_mode.value,
     }
+
+
+def remove_member(db: Session, group: Group, admin: Profile, member_profile_id: str) -> None:
+    if group.status == GroupStatus.drawn:
+        raise HTTPException(
+            status_code=400,
+            detail="Cancele o sorteio antes de remover participantes",
+        )
+    if member_profile_id == group.admin_id:
+        raise HTTPException(status_code=400, detail="Não é possível remover o admin do grupo")
+    m = db.scalar(
+        select(GroupMember).where(
+            GroupMember.group_id == group.id,
+            GroupMember.profile_id == member_profile_id,
+        )
+    )
+    if not m or m.status == MemberStatus.removed:
+        raise HTTPException(status_code=404, detail="Participante não encontrado")
+    m.status = MemberStatus.removed
+    log_event(
+        db,
+        group_id=group.id,
+        event_type="member_removed",
+        actor_id=admin.id,
+        details=member_profile_id,
+    )
+    create_notification(
+        db,
+        user_id=member_profile_id,
+        type="member_removed",
+        title="Removido do grupo",
+        body=f"Você foi removido do grupo {group.name}.",
+        group_id=group.id,
+    )
+    db.commit()
 
 
 def record_reveal(db: Session, group: Group, user: Profile) -> Reveal:
@@ -538,6 +726,11 @@ def accept_invite(
         raise HTTPException(status_code=400, detail="Informe token ou código")
 
     assert group is not None
+    if group.status == GroupStatus.drawn:
+        raise HTTPException(
+            status_code=400,
+            detail="Sorteio já realizado — peça ao admin para cancelar se quiser entrar",
+        )
     if group.status == GroupStatus.completed:
         raise HTTPException(status_code=400, detail="Grupo já concluído")
 

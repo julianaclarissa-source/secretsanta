@@ -44,6 +44,12 @@ class GroupCreate(BaseModel):
     cover_url: str | None = None
 
 
+class GroupCloneRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    delivery_at: datetime | None = None
+    draw_at: datetime | None = None
+
+
 class GroupUpdate(BaseModel):
     name: str | None = None
     delivery_at: datetime | None = None
@@ -65,8 +71,24 @@ class GroupOut(BaseModel):
     admin_id: str
     my_role: str | None = None
     my_status: str | None = None
+    created_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+
+class WishlistItem(BaseModel):
+    text: str = ""
+    url: str = ""
+    note: str = ""
+
+
+class WishlistOut(BaseModel):
+    group_id: str
+    items: list[WishlistItem]
+
+
+class WishlistUpdate(BaseModel):
+    items: list[WishlistItem]
 
 
 class MemberOut(BaseModel):
@@ -77,6 +99,7 @@ class MemberOut(BaseModel):
     assisted_confirm: bool = False
     email: str | None = None
     phone: str | None = None
+    wishlist: str = ""  # resolved per-group wishlist text/JSON for display
 
 
 class InvitePasteRequest(BaseModel):

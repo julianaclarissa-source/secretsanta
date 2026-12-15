@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8000/api'
+const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8088/api'
 
 let authToken: string | null = localStorage.getItem('as_token')
 
@@ -24,13 +24,26 @@ export async function api<T>(
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers })
   if (!res.ok) {
-    let detail: unknown = await res.text()
+    let body: unknown = await res.text()
     try {
-      detail = JSON.parse(detail as string)
+      body = JSON.parse(body as string)
     } catch {
       /* keep text */
     }
-    throw Object.assign(new Error('API error'), { status: res.status, detail })
+    // FastAPI wraps payloads as { detail: ... } — unwrap so callers can use err.detail directly.
+    const detail =
+      body && typeof body === 'object' && body !== null && 'detail' in body
+        ? (body as { detail: unknown }).detail
+        : body
+    let message = `API error (${res.status})`
+    if (typeof detail === 'string') {
+      message = detail
+    } else if (Array.isArray(detail) && detail[0]?.msg) {
+      message = String(detail[0].msg)
+    } else if (detail && typeof detail === 'object' && 'message' in detail) {
+      message = String((detail as { message: unknown }).message)
+    }
+    throw Object.assign(new Error(message), { status: res.status, detail })
   }
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>

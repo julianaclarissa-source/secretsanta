@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.database import init_db
 from app.middleware.rate_limit import RateLimitMiddleware
-from app.routers import groups, health, jobs, notifications, profiles, seed
+from app.routers import auth, chat, groups, health, jobs, notifications, profiles, seed
 
 
 @asynccontextmanager
@@ -28,8 +28,10 @@ def create_app() -> FastAPI:
     )
     prefix = settings.api_prefix
     app.include_router(health.router, prefix=prefix)
+    app.include_router(auth.router, prefix=prefix)
     app.include_router(profiles.router, prefix=prefix)
     app.include_router(groups.router, prefix=prefix)
+    app.include_router(chat.router, prefix=prefix)
     app.include_router(notifications.router, prefix=prefix)
     app.include_router(seed.router, prefix=prefix)
     app.include_router(jobs.router, prefix=prefix)

@@ -1,0 +1,494 @@
+import EmojiPicker, { type EmojiClickData, Theme } from 'emoji-picker-react'
+import { Smile, Send, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api } from '../../api/client'
+import type { Group, Member } from '../../api/types'
+
+type ChatMsg = {
+  id: string
+  body: string
+  is_anonymous: boolean
+  recipient_type: string
+  recipient_id: string | null
+  parent_id: string | null
+  sender_label: string
+  sender_id: string | null
+  sender_photo_url: string | null
+  created_at: string
+  can_delete?: boolean
+}
+
+function parseUtc(iso: string) {
+  const hasTz = /[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)
+  return new Date(hasTz ? iso : `${iso}Z`)
+}
+
+function formatMessageTime(iso: string) {
+  const date = parseUtc(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const now = new Date()
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  const time = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  if (sameDay) return time
+  const day = date.toLocaleDateString(undefined, { day: '2-digit', month: 'short' })
+  return `${day} · ${time}`
+}
+
+function ShadowAvatar({ size = 36 }: { size?: number }) {
+  return (
+    <div
+      className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#3a3b3c]"
+      style={{ width: size, height: size }}
+      aria-hidden
+    >
+      <svg viewBox="0 0 40 40" width={size * 0.85} height={size * 0.85} className="opacity-90">
+        <circle cx="20" cy="14" r="8" fill="#1c1d1f" />
+        <ellipse cx="20" cy="34" rx="14" ry="10" fill="#1c1d1f" />
+      </svg>
+    </div>
+  )
+}
+
+function Avatar({
+  label,
+  photo,
+  size = 36,
+  anonymous = false,
+}: {
+  label: string
+  photo?: string | null
+  size?: number
+  anonymous?: boolean
+}) {
+  if (anonymous || label === 'Anônimo') {
+    return <ShadowAvatar size={size} />
+  }
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt=""
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: size, height: size }}
+      />
+    )
+  }
+  return (
+    <div
+      className="grid shrink-0 place-items-center rounded-full bg-[#d8dadf] text-xs font-bold text-[#5b5d61]"
+      style={{ width: size, height: size }}
+    >
+      {(label || '?').slice(0, 1).toUpperCase()}
+    </div>
+  )
+}
+
+function Composer({
+  value,
+  onChange,
+  onSend,
+  placeholder,
+  disabled,
+  anonymous,
+  onAnonymousChange,
+  showAnon,
+  recipient,
+  onRecipientChange,
+  recipientOptions,
+  showRecipient,
+}: {
+  value: string
+  onChange: (v: string) => void
+  onSend: () => void
+  placeholder: string
+  disabled?: boolean
+  anonymous?: boolean
+  onAnonymousChange?: (v: boolean) => void
+  showAnon?: boolean
+  recipient?: string
+  onRecipientChange?: (v: string) => void
+  recipientOptions?: { value: string; label: string }[]
+  showRecipient?: boolean
+}) {
+  const [showEmoji, setShowEmoji] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showEmoji) return
+    function onDoc(e: MouseEvent) {
+      if (!wrapRef.current?.contains(e.target as Node)) setShowEmoji(false)
+    }
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
+  }, [showEmoji])
+
+  return (
+    <div className="relative space-y-2" ref={wrapRef}>
+      {showEmoji && (
+        <div className="absolute bottom-full left-0 z-20 mb-2 rounded-xl border border-[#ced0d4] bg-white p-1 shadow-card">
+          <div className="flex justify-end px-1 pb-1">
+            <button
+              type="button"
+              className="rounded-full p-1 text-[#65676b] hover:bg-[#f0f2f5]"
+              onClick={() => setShowEmoji(false)}
+              aria-label="Fechar emojis"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <EmojiPicker
+            theme={Theme.LIGHT}
+            width={Math.min(350, typeof window !== 'undefined' ? window.innerWidth - 32 : 320)}
+            height={360}
+            searchPlaceHolder="Pesquisar emoji"
+            previewConfig={{ showPreview: false }}
+            skinTonesDisabled
+            onEmojiClick={(emoji: EmojiClickData) => {
+              onChange(value + emoji.emoji)
+              inputRef.current?.focus()
+            }}
+          />
+        </div>
+      )}
+
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#f0f2f5] px-3 py-1.5">
+          <input
+            ref={inputRef}
+            className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-[#65676b]"
+            placeholder={placeholder}
+            value={value}
+            disabled={disabled}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                onSend()
+              }
+            }}
+          />
+          <button
+            type="button"
+            className="rounded-full p-1.5 text-[#65676b] hover:bg-[#e4e6eb]"
+            onClick={() => setShowEmoji((v) => !v)}
+            aria-label="Emoji"
+            disabled={disabled}
+          >
+            <Smile size={18} />
+          </button>
+        </div>
+        <button
+          type="button"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-berry text-white shadow-sm disabled:opacity-40"
+          onClick={onSend}
+          disabled={disabled || !value.trim()}
+          aria-label="Enviar"
+        >
+          <Send size={18} />
+        </button>
+      </div>
+
+      {(showAnon || showRecipient) && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {showAnon && onAnonymousChange && (
+            <label className="inline-flex items-center gap-2 text-[#65676b]">
+              <input
+                type="checkbox"
+                checked={Boolean(anonymous)}
+                onChange={(e) => onAnonymousChange(e.target.checked)}
+              />
+              Enviar como Anônimo
+            </label>
+          )}
+          {showRecipient && onRecipientChange && recipientOptions && (
+            <select
+              className="field max-w-xs bg-[#f0f2f5] py-1.5 text-sm"
+              value={recipient}
+              onChange={(e) => onRecipientChange(e.target.value)}
+            >
+              {recipientOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function ChatPage() {
+  const [groups, setGroups] = useState<Group[]>([])
+  const [gid, setGid] = useState('')
+  const [messages, setMessages] = useState<ChatMsg[]>([])
+  const [members, setMembers] = useState<Member[]>([])
+  const [body, setBody] = useState('')
+  const [anonymous, setAnonymous] = useState(false)
+  const [replyAnonymous, setReplyAnonymous] = useState(false)
+  const [recipient, setRecipient] = useState('all')
+  const [replyTo, setReplyTo] = useState<string | null>(null)
+  const [replyBody, setReplyBody] = useState('')
+  const [error, setError] = useState('')
+  const feedRef = useRef<HTMLDivElement>(null)
+
+  const current = useMemo(() => groups.find((g) => g.id === gid), [groups, gid])
+  const archived = current?.status === 'completed'
+
+  const roots = useMemo(() => messages.filter((m) => !m.parent_id), [messages])
+  const repliesByParent = useMemo(() => {
+    const map: Record<string, ChatMsg[]> = {}
+    for (const m of messages) {
+      if (!m.parent_id) continue
+      map[m.parent_id] = map[m.parent_id] || []
+      map[m.parent_id].push(m)
+    }
+    return map
+  }, [messages])
+
+  async function loadGroups() {
+    const g = await api<Group[]>('/groups')
+    setGroups(g)
+    if (!gid && g[0]) setGid(g[0].id)
+  }
+
+  async function loadChat(id: string) {
+    if (!id) return
+    const [msgs, mems] = await Promise.all([
+      api<ChatMsg[]>(`/groups/${id}/messages`),
+      api<Member[]>(`/groups/${id}/members`),
+    ])
+    setMessages(msgs)
+    setMembers(mems.filter((m) => m.status === 'accepted'))
+  }
+
+  useEffect(() => {
+    loadGroups().catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    loadChat(gid).catch(() => undefined)
+    const t = setInterval(() => {
+      if (gid) loadChat(gid).catch(() => undefined)
+    }, 8000)
+    return () => clearInterval(t)
+  }, [gid])
+
+  useEffect(() => {
+    const el = feedRef.current
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+  }, [messages.length, gid])
+
+  async function postMessage(text: string, parentId?: string | null, asAnon?: boolean) {
+    setError('')
+    if (!text.trim()) return
+    const payload: Record<string, unknown> = {
+      body: text.trim(),
+      is_anonymous: Boolean(asAnon),
+      parent_id: parentId || null,
+    }
+    if (!parentId) {
+      if (recipient === 'all') payload.recipient_type = 'all'
+      else if (recipient === 'assignment') payload.recipient_type = 'assignment'
+      else {
+        payload.recipient_type = 'user'
+        payload.recipient_id = recipient
+      }
+    } else {
+      payload.recipient_type = 'all'
+    }
+    await api(`/groups/${gid}/messages`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    await loadChat(gid)
+  }
+
+  async function sendRoot() {
+    try {
+      await postMessage(body, null, anonymous)
+      setBody('')
+    } catch (err: unknown) {
+      const e = err as { message?: string }
+      setError(e.message || 'Não foi possível enviar')
+    }
+  }
+
+  async function sendReply(parentId: string) {
+    try {
+      await postMessage(replyBody, parentId, replyAnonymous)
+      setReplyBody('')
+      setReplyTo(null)
+      setReplyAnonymous(false)
+    } catch (err: unknown) {
+      const e = err as { message?: string }
+      setError(e.message || 'Não foi possível responder')
+    }
+  }
+
+  async function removeMessage(id: string) {
+    if (!confirm('Remover esta mensagem?')) return
+    try {
+      await api(`/groups/${gid}/messages/${id}`, { method: 'DELETE' })
+      await loadChat(gid)
+    } catch (err: unknown) {
+      const e = err as { message?: string }
+      setError(e.message || 'Não foi possível remover')
+    }
+  }
+
+  function MessageBubble({ m, nested = false }: { m: ChatMsg; nested?: boolean }) {
+    const replies = repliesByParent[m.id] || []
+    return (
+      <div className={nested ? 'mt-2' : ''}>
+        <div className={`flex gap-2 ${nested ? 'pl-1' : ''}`}>
+          <Avatar
+            label={m.sender_label}
+            photo={m.is_anonymous ? null : m.sender_photo_url}
+            anonymous={m.is_anonymous}
+            size={nested ? 28 : 36}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="inline-block max-w-[min(100%,36rem)] rounded-[18px] bg-[#f0f2f5] px-3 py-2">
+              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                <span className="text-[13px] font-bold text-[#050505]">{m.sender_label}</span>
+                <span className="text-xs text-[#65676b]">· {formatMessageTime(m.created_at)}</span>
+              </div>
+              <p className="mt-0.5 whitespace-pre-wrap text-[15px] leading-snug text-[#050505]">
+                {m.body}
+              </p>
+              {m.recipient_type === 'user' && !m.parent_id && (
+                <p className="mt-1 text-[11px] text-[#65676b]">Mensagem direta</p>
+              )}
+            </div>
+            {!archived && (
+              <div className="mt-1 flex items-center gap-3 px-1 text-xs font-semibold text-[#65676b]">
+                <button
+                  type="button"
+                  className="hover:underline"
+                  onClick={() => {
+                    setReplyTo(m.parent_id || m.id)
+                    setReplyBody('')
+                    setReplyAnonymous(false)
+                  }}
+                >
+                  Responder
+                </button>
+                {m.can_delete && (
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 hover:text-berry hover:underline"
+                    onClick={() => removeMessage(m.id)}
+                  >
+                    <Trash2 size={12} /> Excluir
+                  </button>
+                )}
+              </div>
+            )}
+
+            {replies.length > 0 && (
+              <div className="mt-2 space-y-2 pl-1">
+                {replies.map((r) => (
+                  <MessageBubble key={r.id} m={r} nested />
+                ))}
+              </div>
+            )}
+
+            {replyTo === m.id && !archived && (
+              <div className="mt-2 max-w-[min(100%,36rem)]">
+                <Composer
+                  value={replyBody}
+                  onChange={setReplyBody}
+                  onSend={() => sendReply(m.id)}
+                  placeholder="Escreva uma resposta…"
+                  showAnon
+                  anonymous={replyAnonymous}
+                  onAnonymousChange={setReplyAnonymous}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const recipientOptions = [
+    { value: 'all', label: 'Todos do grupo' },
+    { value: 'assignment', label: 'Quem eu tirei' },
+    ...members.map((m) => ({ value: m.profile.id, label: m.profile.nickname })),
+  ]
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <select
+          className="field max-w-xs bg-white"
+          value={gid}
+          onChange={(e) => setGid(e.target.value)}
+          aria-label="Grupo"
+        >
+          {groups.length === 0 && <option value="">Nenhum grupo</option>}
+          {groups.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-[#ced0d4] bg-white shadow-card">
+        <div
+          ref={feedRef}
+          className="max-h-[620px] min-h-[320px] overflow-y-auto bg-white px-3 py-2 sm:px-4"
+        >
+          {roots.length === 0 && (
+            <p className="py-12 text-center text-sm text-[#65676b]">
+              Nenhuma mensagem ainda. Quebre o gelo!
+            </p>
+          )}
+          {roots.map((m, idx) => (
+            <div key={m.id}>
+              {idx !== 0 ? <div className="mx-1 border-t border-[#e4e6eb]" /> : null}
+              <div className="py-3">
+                <MessageBubble m={m} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="border-t border-[#e4e6eb] bg-white p-3 sm:p-4">
+          {archived ? (
+            <p className="text-sm text-muted">
+              Grupo concluído — envio desabilitado. Histórico permanece visível.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              <Composer
+                value={body}
+                onChange={setBody}
+                onSend={sendRoot}
+                placeholder="Escreva uma mensagem…"
+                disabled={!gid}
+                showAnon
+                anonymous={anonymous}
+                onAnonymousChange={setAnonymous}
+                showRecipient
+                recipient={recipient}
+                onRecipientChange={setRecipient}
+                recipientOptions={recipientOptions}
+              />
+              {error && <p className="text-sm text-berry">{error}</p>}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

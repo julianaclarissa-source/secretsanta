@@ -1,43 +1,52 @@
 import { useState } from 'react'
 import type { Assignment } from '../../api/types'
-import { Countdown } from './Countdown'
 
 type Props = {
   assignment: Assignment | null
   loading?: boolean
-  drawAt?: string | null
   onFirstReveal?: () => void | Promise<void>
+  compact?: boolean
 }
 
 function ReceiverCard({
   assignment,
   animClass,
+  compact,
 }: {
   assignment: Assignment
   animClass: string
+  compact?: boolean
 }) {
   return (
-    <div className={`flex items-center gap-4 ${animClass}`}>
+    <div className={`flex items-center gap-3 ${animClass}`}>
       {assignment.receiver.photo_url ? (
         <img
           src={assignment.receiver.photo_url}
           alt=""
-          className="h-16 w-16 rounded-full object-cover ring-2 ring-gold"
+          className={`rounded-full object-cover ring-2 ring-berry/30 ${compact ? 'h-10 w-10' : 'h-14 w-14'}`}
         />
       ) : (
-        <div className="grid h-16 w-16 place-items-center rounded-full bg-mist font-display text-xl text-pine">
+        <div
+          className={`grid place-items-center rounded-full bg-mist font-display text-forest ${
+            compact ? 'h-10 w-10 text-sm' : 'h-14 w-14 text-lg'
+          }`}
+        >
           {assignment.receiver.nickname.slice(0, 1)}
         </div>
       )}
-      <div>
-        <p className="font-display text-2xl text-ink">{assignment.receiver.nickname}</p>
-        <p className="text-sm text-ink/60">{assignment.receiver.motto}</p>
+      <div className="min-w-0">
+        <p className={`font-display font-bold text-ink ${compact ? 'text-lg' : 'text-xl'}`}>
+          {assignment.receiver.nickname}
+        </p>
+        {assignment.receiver.motto && (
+          <p className="truncate text-xs text-muted">{assignment.receiver.motto}</p>
+        )}
       </div>
     </div>
   )
 }
 
-export function HoldToReveal({ assignment, loading, drawAt, onFirstReveal }: Props) {
+export function HoldToReveal({ assignment, loading, onFirstReveal, compact }: Props) {
   const [holding, setHolding] = useState(false)
   const [scratching, setScratching] = useState(false)
   const [faceFading, setFaceFading] = useState(false)
@@ -45,10 +54,18 @@ export function HoldToReveal({ assignment, loading, drawAt, onFirstReveal }: Pro
   const mode = assignment?.reveal_mode === 'face' ? 'face' : 'scratch'
 
   if (loading) {
-    return <div className="rounded-2xl bg-mist/80 p-6 text-sm text-ink/60">Carregando revelação…</div>
+    return <div className="panel p-4 text-sm text-muted">Carregando revelação…</div>
   }
   if (!assignment) {
-    return <Countdown targetIso={drawAt} />
+    return (
+      <div
+        className={`rounded-xl border border-dashed border-[#ced0d4] bg-white text-sm text-muted ${
+          compact ? 'px-3 py-2' : 'p-4'
+        }`}
+      >
+        Sorteio ainda não realizado — “Quem eu tirei” aparece aqui depois.
+      </div>
+    )
   }
 
   const showHoldContent = firstDone && holding
@@ -66,66 +83,58 @@ export function HoldToReveal({ assignment, loading, drawAt, onFirstReveal }: Pro
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-pine to-pineDeep p-1 shadow-soft">
-      <div className="rounded-[14px] bg-snow p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pine">Quem eu tirei</p>
-        <div className="mt-4 min-h-24 relative">
-          {!firstDone && mode === 'scratch' && !scratching && (
-            <button
-              type="button"
-              className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-[repeating-linear-gradient(135deg,#c4a35a_0_12px,#b8923f_12px_24px)] text-sm font-bold text-pineDeep shadow-inner"
-              onClick={() => startFirstReveal()}
-            >
-              Raspe aqui para revelar
-            </button>
-          )}
-
-          {!firstDone && mode === 'face' && !faceFading && (
-            <div className="space-y-3">
-              <div className="grid h-20 w-20 place-items-center rounded-full bg-mist text-ink/30 font-display text-3xl">
-                ?
-              </div>
-              <button
-                type="button"
-                className="rounded-xl bg-berry px-4 py-3 font-semibold text-white"
-                onClick={() => startFirstReveal()}
-              >
-                Revelar foto (Face Reveal)
-              </button>
-            </div>
-          )}
-
-          {(showHoldContent || showFirstScratch || (mode === 'face' && faceFading)) && (
-            <ReceiverCard
-              assignment={assignment}
-              animClass={
-                mode === 'face' && !firstDone
-                  ? 'animate-[fadeUp_0.9s_ease-out]'
-                  : !firstDone
-                    ? 'animate-scratchReveal'
-                    : ''
-              }
-            />
-          )}
-
-          {firstDone && !holding && (
-            <p className="text-ink/50">Segure o botão para ver o nome e a foto.</p>
-          )}
-        </div>
-
-        {firstDone && (
+    <div className={`panel overflow-hidden border-forest/15 ${compact ? 'p-3' : 'p-4'}`}>
+      <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-forest">
+        Quem eu tirei
+      </p>
+      <div className={`relative ${compact ? 'mt-2 min-h-12' : 'mt-3 min-h-16'}`}>
+        {!firstDone && mode === 'scratch' && !scratching && (
           <button
             type="button"
-            className="mt-4 w-full select-none rounded-xl bg-berry px-4 py-3 font-semibold text-white active:scale-[0.99]"
-            onPointerDown={() => setHolding(true)}
-            onPointerUp={() => setHolding(false)}
-            onPointerLeave={() => setHolding(false)}
-            onPointerCancel={() => setHolding(false)}
+            className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,#e11d2e_0_10px,#0b5c3c_10px_20px)] text-xs font-extrabold text-white"
+            onClick={() => startFirstReveal()}
           >
-            Segure para ver quem tirei
+            Raspe para revelar
           </button>
         )}
+
+        {!firstDone && mode === 'face' && !faceFading && (
+          <button type="button" className="btn-primary px-3 py-1.5 text-sm" onClick={() => startFirstReveal()}>
+            Revelar (Face Reveal)
+          </button>
+        )}
+
+        {(showHoldContent || showFirstScratch || (mode === 'face' && faceFading)) && (
+          <ReceiverCard
+            assignment={assignment}
+            compact={compact}
+            animClass={
+              mode === 'face' && !firstDone
+                ? 'animate-[fadeUp_0.9s_ease-out]'
+                : !firstDone
+                  ? 'animate-scratchReveal'
+                  : ''
+            }
+          />
+        )}
+
+        {firstDone && !holding && (
+          <p className="text-xs text-muted">Segure o botão para ver.</p>
+        )}
       </div>
+
+      {firstDone && (
+        <button
+          type="button"
+          className="btn-accent mt-2 w-full select-none py-2 text-sm"
+          onPointerDown={() => setHolding(true)}
+          onPointerUp={() => setHolding(false)}
+          onPointerLeave={() => setHolding(false)}
+          onPointerCancel={() => setHolding(false)}
+        >
+          Segure para ver quem tirei
+        </button>
+      )}
     </div>
   )
 }

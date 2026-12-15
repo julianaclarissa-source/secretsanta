@@ -24,6 +24,7 @@ export type Group = {
   admin_id: string
   my_role?: string
   my_status?: string
+  created_at?: string | null
 }
 
 export type Member = {
@@ -40,6 +41,7 @@ export type Member = {
   assisted_confirm: boolean
   email?: string | null
   phone?: string | null
+  wishlist?: string
 }
 
 export type Notification = {

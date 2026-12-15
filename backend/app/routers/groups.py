@@ -24,6 +24,7 @@ from app.schemas import (
     DrawRunRequest,
     ExclusionCreate,
     ExclusionOut,
+    GroupCloneRequest,
     GroupCreate,
     GroupOut,
     GroupUpdate,
@@ -33,11 +34,31 @@ from app.schemas import (
     InvitePasteRow,
     MemberOut,
     MessageOut,
+    WishlistOut,
+    WishlistUpdate,
 )
 from app.services import groups as group_svc
 from app.services.invites import parse_invite_blob
+from app.services.schema_migrate import ensure_group_member_wishlist
 
 router = APIRouter(prefix="/groups", tags=["groups"])
+
+
+def _group_dict(g: Group, *, my_role: str | None = None, my_status: str | None = None) -> dict:
+    return {
+        "id": g.id,
+        "name": g.name,
+        "cover_url": g.cover_url,
+        "invite_code": g.invite_code,
+        "draw_at": g.draw_at,
+        "delivery_at": g.delivery_at,
+        "reveal_mode": g.reveal_mode.value if hasattr(g.reveal_mode, "value") else g.reveal_mode,
+        "status": g.status.value if hasattr(g.status, "value") else g.status,
+        "admin_id": g.admin_id,
+        "my_role": my_role,
+        "my_status": my_status,
+        "created_at": g.created_at,
+    }
 
 
 @router.get("", response_model=list[GroupOut])
@@ -52,21 +73,29 @@ def create_group(
     user: Profile = Depends(get_current_user),
 ):
     g = group_svc.create_group(db, user, body)
-    return {
-        **{
-            "id": g.id,
-            "name": g.name,
-            "cover_url": g.cover_url,
-            "invite_code": g.invite_code,
-            "draw_at": g.draw_at,
-            "delivery_at": g.delivery_at,
-            "reveal_mode": g.reveal_mode.value,
-            "status": g.status.value,
-            "admin_id": g.admin_id,
-            "my_role": "admin",
-            "my_status": "accepted",
-        }
-    }
+    return _group_dict(g, my_role="admin", my_status="accepted")
+
+
+@router.post("/{group_id}/clone", response_model=GroupOut)
+def clone_group(
+    group_id: str,
+    body: GroupCloneRequest,
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+):
+    group_svc.require_membership(db, group_id, user)
+    source = db.get(Group, group_id)
+    if not source:
+        raise HTTPException(status_code=404, detail="Grupo não encontrado")
+    g = group_svc.clone_group(
+        db,
+        source,
+        user,
+        name=body.name,
+        draw_at=body.draw_at,
+        delivery_at=body.delivery_at,
+    )
+    return _group_dict(g, my_role="admin", my_status="accepted")
 
 
 @router.get("/{group_id}", response_model=GroupOut)
@@ -77,19 +106,7 @@ def get_group(
 ):
     m = group_svc.require_membership(db, group_id, user)
     g = db.get(Group, group_id)
-    return {
-        "id": g.id,
-        "name": g.name,
-        "cover_url": g.cover_url,
-        "invite_code": g.invite_code,
-        "draw_at": g.draw_at,
-        "delivery_at": g.delivery_at,
-        "reveal_mode": g.reveal_mode.value,
-        "status": g.status.value,
-        "admin_id": g.admin_id,
-        "my_role": m.role.value,
-        "my_status": m.status.value,
-    }
+    return _group_dict(g, my_role=m.role.value, my_status=m.status.value)
 
 
 @router.patch("/{group_id}", response_model=GroupOut)
@@ -105,6 +122,8 @@ def update_group(
     if body.cover_url is not None:
         g.cover_url = body.cover_url
     if body.draw_at is not None:
+        if g.status.value == "drawn":
+            raise HTTPException(status_code=400, detail="Data do sorteio não pode ser alterada após o sorteio")
         g.draw_at = body.draw_at
     if body.delivery_at is not None:
         g.delivery_at = body.delivery_at
@@ -114,19 +133,7 @@ def update_group(
         g.exclude_pairs_from_group_id = body.exclude_pairs_from_group_id
     db.commit()
     db.refresh(g)
-    return {
-        "id": g.id,
-        "name": g.name,
-        "cover_url": g.cover_url,
-        "invite_code": g.invite_code,
-        "draw_at": g.draw_at,
-        "delivery_at": g.delivery_at,
-        "reveal_mode": g.reveal_mode.value,
-        "status": g.status.value,
-        "admin_id": g.admin_id,
-        "my_role": m.role.value,
-        "my_status": m.status.value,
-    }
+    return _group_dict(g, my_role=m.role.value, my_status=m.status.value)
 
 
 @router.get("/{group_id}/members", response_model=list[MemberOut])
@@ -135,6 +142,7 @@ def list_members(
     db: Session = Depends(get_db),
     user: Profile = Depends(get_current_user),
 ):
+    ensure_group_member_wishlist()
     m = group_svc.require_membership(db, group_id, user)
     is_admin = m.role.value == "admin"
     rows = db.scalars(
@@ -146,17 +154,104 @@ def list_members(
     rows = sorted(rows, key=lambda x: (x.profile.nickname or "").lower())
     out = []
     for row in rows:
+        wl = group_svc.member_wishlist_text(row)
         item = {
             "id": row.id,
-            "profile": group_svc.public_profile(row.profile),
+            "profile": group_svc.public_profile(row.profile, wishlist_override=wl),
             "role": row.role.value,
             "status": row.status.value,
             "assisted_confirm": row.assisted_confirm,
             "email": row.profile.email if is_admin else None,
             "phone": row.profile.phone if is_admin else None,
+            "wishlist": wl,
         }
         out.append(item)
     return out
+
+
+@router.delete("/{group_id}/members/{member_profile_id}", response_model=MessageOut)
+def delete_member(
+    group_id: str,
+    member_profile_id: str,
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+):
+    g, _ = group_svc.require_admin(db, group_id, user)
+    group_svc.remove_member(db, g, user, member_profile_id)
+    return {"detail": "Participante removido"}
+
+
+@router.get("/{group_id}/my-wishlist", response_model=WishlistOut)
+def get_my_wishlist(
+    group_id: str,
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+):
+    import json
+
+    ensure_group_member_wishlist()
+    m = group_svc.require_membership(db, group_id, user)
+    raw = m.wishlist.strip() if m.wishlist else ""
+    items = []
+    if raw.startswith("["):
+        try:
+            items = json.loads(raw)
+        except json.JSONDecodeError:
+            items = [{"text": line, "url": "", "note": ""} for line in raw.splitlines() if line.strip()]
+    elif raw:
+        items = [{"text": line, "url": "", "note": ""} for line in raw.splitlines() if line.strip()]
+    elif user.wishlist:
+        items = [{"text": line, "url": "", "note": ""} for line in user.wishlist.splitlines() if line.strip()]
+    return {"group_id": group_id, "items": items}
+
+
+@router.put("/{group_id}/my-wishlist", response_model=WishlistOut)
+def put_my_wishlist(
+    group_id: str,
+    body: WishlistUpdate,
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+):
+    import json
+
+    ensure_group_member_wishlist()
+    m = group_svc.require_membership(db, group_id, user)
+    cleaned = [
+        {"text": (it.text or "").strip(), "url": (it.url or "").strip(), "note": (it.note or "").strip()}
+        for it in body.items
+        if (it.text or "").strip() or (it.url or "").strip()
+    ]
+    m.wishlist = json.dumps(cleaned, ensure_ascii=False)
+    # Keep profile fallback in sync for oldest clients (last-edited group's list)
+    user.wishlist = "\n".join(
+        (f"{it['text']} {it['url']}".strip() if it["url"] else it["text"]) for it in cleaned
+    )
+    from app.services.notifications import create_notification
+    from app.models import DrawResult, DrawRun, GroupStatus
+
+    runs = db.scalars(select(DrawRun).where(DrawRun.active.is_(True), DrawRun.group_id == group_id)).all()
+    for run in runs:
+        g = db.get(Group, run.group_id)
+        if not g or g.status != GroupStatus.drawn:
+            continue
+        result = db.scalar(
+            select(DrawResult).where(
+                DrawResult.draw_run_id == run.id,
+                DrawResult.receiver_id == user.id,
+            )
+        )
+        if result:
+            create_notification(
+                db,
+                user_id=result.giver_id,
+                type="wishlist_changed",
+                title="Atualização na lista de desejos",
+                body="Alguém que você tirou atualizou a lista de desejos.",
+                    group_id=g.id,
+                    digest_pending=True,
+                )
+    db.commit()
+    return {"group_id": group_id, "items": cleaned}
 
 
 @router.post("/{group_id}/invites/validate", response_model=list[InvitePasteRow])
@@ -222,19 +317,7 @@ def accept_invite(
     user: Profile = Depends(get_current_user),
 ):
     g = group_svc.accept_invite(db, user, token=body.token, invite_code=body.invite_code)
-    return {
-        "id": g.id,
-        "name": g.name,
-        "cover_url": g.cover_url,
-        "invite_code": g.invite_code,
-        "draw_at": g.draw_at,
-        "delivery_at": g.delivery_at,
-        "reveal_mode": g.reveal_mode.value,
-        "status": g.status.value,
-        "admin_id": g.admin_id,
-        "my_role": "member",
-        "my_status": "accepted",
-    }
+    return _group_dict(g, my_role="member", my_status="accepted")
 
 
 @router.get("/{group_id}/exclusions", response_model=list[ExclusionOut])
@@ -344,6 +427,19 @@ def cancel_draw(
     g, _ = group_svc.require_admin(db, group_id, user)
     group_svc.cancel_draw(db, g, user, body.justification)
     return {"detail": "Sorteio cancelado"}
+
+
+@router.post("/{group_id}/cancel", response_model=MessageOut)
+def cancel_group(
+    group_id: str,
+    body: CancelDrawRequest,
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+):
+    """Cancel/delete the whole group event (not only the draw)."""
+    g, _ = group_svc.require_admin(db, group_id, user)
+    group_svc.delete_group(db, g, user, justification=body.justification)
+    return {"detail": "Grupo cancelado"}
 
 
 @router.post("/{group_id}/members/{member_profile_id}/assisted-confirm", response_model=MessageOut)

@@ -28,6 +28,7 @@ class GroupStatus(str, enum.Enum):
     active = "active"
     drawn = "drawn"
     completed = "completed"
+    cancelled = "cancelled"
 
 
 class RevealMode(str, enum.Enum):
@@ -58,10 +59,11 @@ class Profile(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    password_hash: Mapped[str | None] = mapped_column(Text, nullable=True)
     nickname: Mapped[str] = mapped_column(String(80), default="")
-    photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    photo_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     motto: Mapped[str] = mapped_column(String(280), default="")
-    wishlist: Mapped[str] = mapped_column(Text, default="")
+    wishlist: Mapped[str] = mapped_column(Text, default="")  # legacy global fallback
     phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
     notify_sino: Mapped[bool] = mapped_column(Boolean, default=True)
     notify_email_digest: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -76,7 +78,7 @@ class Group(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     name: Mapped[str] = mapped_column(String(120))
-    cover_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    cover_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     invite_code: Mapped[str] = mapped_column(String(16), unique=True, index=True)
     draw_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     delivery_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -102,6 +104,8 @@ class GroupMember(Base):
     role: Mapped[MemberRole] = mapped_column(Enum(MemberRole), default=MemberRole.member)
     status: Mapped[MemberStatus] = mapped_column(Enum(MemberStatus), default=MemberStatus.invited)
     assisted_confirm: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Per-group wishlist (JSON array of {text,url,note}); empty falls back to profile.wishlist
+    wishlist: Mapped[str] = mapped_column(Text, default="")
     joined_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -221,4 +225,24 @@ class NicknameHistory(Base):
     profile_id: Mapped[str] = mapped_column(ForeignKey("profiles.id"), index=True)
     nickname: Mapped[str] = mapped_column(String(80))
     photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ChatMessage(Base):
+    """Group forum messages (identified or anonymous), with optional reply thread."""
+
+    __tablename__ = "chat_messages"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    group_id: Mapped[str] = mapped_column(ForeignKey("groups.id"), index=True)
+    sender_id: Mapped[str] = mapped_column(ForeignKey("profiles.id"), index=True)
+    parent_id: Mapped[str | None] = mapped_column(
+        ForeignKey("chat_messages.id"), nullable=True, index=True
+    )
+    is_anonymous: Mapped[bool] = mapped_column(Boolean, default=False)
+    # all | assignment | user
+    recipient_type: Mapped[str] = mapped_column(String(32), default="all")
+    recipient_id: Mapped[str | None] = mapped_column(ForeignKey("profiles.id"), nullable=True)
+    body: Mapped[str] = mapped_column(Text)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

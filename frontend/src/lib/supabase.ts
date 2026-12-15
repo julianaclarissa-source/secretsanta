@@ -9,13 +9,11 @@ export const supabase = supabaseConfigured
   ? createClient(url!, anon!)
   : null
 
-export type AuthMode = 'supabase' | 'test'
+export type AuthMode = 'supabase' | 'local'
 
+/** Prefer Supabase when configured; otherwise local email/password API. */
 export function getAuthMode(): AuthMode {
-  if (import.meta.env.VITE_ALLOW_TEST_AUTH === 'true' || !supabaseConfigured) {
-    return 'test'
-  }
-  return 'supabase'
+  return supabaseConfigured ? 'supabase' : 'local'
 }
 
 export async function getSession(): Promise<Session | null> {
