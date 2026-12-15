@@ -1,4 +1,7 @@
-const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8088/api'
+// Production: set VITE_API_URL to the Neon Function URL + /api (Vercel project env).
+// Local: neon dev → http://localhost:8787/api
+const API_URL =
+  (import.meta.env.VITE_API_URL as string) || 'http://localhost:8787/api'
 
 let authToken: string | null = localStorage.getItem('as_token')
 

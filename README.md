@@ -55,12 +55,16 @@ Set Vercel `VITE_API_URL` to that URL + `api` →
 
 Triggers de cron (complete-groups horário, daily-digest 12:00 UTC) estão em `neon.ts`.
 
-### Frontend (Vercel)
+### Frontend (Vercel Services)
 
-1. Importe o repositório no Vercel (root = este monorepo; `vercel.json` já aponta o build para `frontend`).
-2. Env vars:
-   - `VITE_API_URL` = `{invocation_url}/api` (exemplo acima)
-3. No Neon Function env (`CORS_ORIGIN` em `.env.local`, depois `neon deploy --env .env.local`), inclua a URL do Vercel (e previews se precisar), ex.: `https://seu-app.vercel.app,http://localhost:5188`.
+`vercel.json` defines a single public service `frontend` (`root: frontend`, Vite). The API is **not** a Vercel service — the browser calls Neon directly.
+
+1. Import the monorepo in Vercel (root = repo root).
+2. Project env (Production / Preview):
+   - `VITE_API_URL` = `{invocation_url}/api` (example above)
+3. After you have the Vercel domain, add it to Neon Function `CORS_ORIGIN` in `.env.local`, then `neon deploy --env .env.local` (include `http://localhost:5188` for local).
+
+Local multi-service check: `npx vercel dev` (frontend only). API still via `neon dev`.
 
 ## Testes (legado Python)
 
