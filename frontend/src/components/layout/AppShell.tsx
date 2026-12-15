@@ -30,7 +30,7 @@ export function AppShell() {
 
   return (
     <div className="app-surface flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-snow/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 justify-self-start">
             <span className="brand-mark" aria-hidden>

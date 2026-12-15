@@ -5,6 +5,7 @@ type Particle = {
   y: number
   vx: number
   vy: number
+  homeY: number
   emoji: string
   size: number
   rot: number
@@ -37,7 +38,7 @@ type Props = {
   density?: number
 }
 
-export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density = 28 }: Props) {
+export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density = 64 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
 
@@ -66,27 +67,31 @@ export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density
       return h * (1 - fillRatio)
     }
 
-    function makeParticle(settle = false): Particle {
-      const sizeRoll = Math.random()
-      const size = sizeRoll < 0.4 ? 16 + Math.random() * 10 : sizeRoll < 0.8 ? 26 + Math.random() * 12 : 36 + Math.random() * 14
+    function makeParticle(): Particle {
       const top = fillTop()
+      const band = Math.max(1, h - top - 20)
+      // Bias slightly denser toward the bottom while still covering the full 65% band
+      const t = Math.pow(Math.random(), 0.72)
+      const homeY = top + 10 + t * band
+      const sizeRoll = Math.random()
+      const size =
+        sizeRoll < 0.35 ? 22 + Math.random() * 12 : sizeRoll < 0.75 ? 34 + Math.random() * 14 : 48 + Math.random() * 18
       return {
-        x: 12 + Math.random() * Math.max(1, w - 24),
-        y: settle
-          ? top + Math.random() * Math.max(1, h - top - 16)
-          : -20 - Math.random() * 100,
-        vx: (Math.random() - 0.5) * 40,
-        vy: settle ? (Math.random() - 0.5) * 10 : 40 + Math.random() * 60,
+        x: 16 + Math.random() * Math.max(1, w - 32),
+        y: homeY + (Math.random() - 0.5) * 24,
+        vx: (Math.random() - 0.5) * 20,
+        vy: (Math.random() - 0.5) * 20,
+        homeY,
         emoji: emojis[Math.floor(Math.random() * emojis.length)],
         size,
         rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 1.2,
+        vr: (Math.random() - 0.5) * 0.8,
       }
     }
 
     function seed() {
-      const count = reduced ? Math.min(12, density) : density
-      particles = Array.from({ length: count }, () => makeParticle(true))
+      const count = reduced ? Math.min(24, density) : density
+      particles = Array.from({ length: count }, () => makeParticle())
       seeded = true
     }
 
@@ -100,9 +105,10 @@ export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density
       canvas!.style.height = `${r.height}px`
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
       const wasEmpty = w < 2 || h < 2
+      const grewALot = Math.abs(r.height - h) > 80
       w = r.width
       h = r.height
-      if (!seeded || wasEmpty) seed()
+      if (!seeded || wasEmpty || grewALot) seed()
     }
 
     resize()
@@ -135,9 +141,9 @@ export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density
     window.addEventListener('pointermove', onPointer, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
 
-    const gravity = 900
-    const bounce = 0.35
-    const damp = 0.985
+    const damp = 0.94
+    const spring = 4.2
+    const bounce = 0.4
 
     function step(now: number) {
       if (!running) return
@@ -151,14 +157,15 @@ export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density
       ctx!.clearRect(0, 0, w, h)
 
       const top = fillTop()
-      const floor = h - 12
+      const floor = h - 14
       const pdx = pointer.active ? pointer.x - pointer.px : 0
       const pdy = pointer.active ? pointer.y - pointer.py : 0
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
         if (!reduced) {
-          p.vy += gravity * dt
+          // Soft spring toward homeY keeps the cloud filling the band (no floor pile)
+          p.vy += (p.homeY - p.y) * spring * dt
           p.vx *= damp
           p.vy *= damp
           p.x += p.vx * dt
@@ -169,41 +176,36 @@ export function SeasonalEmojiSandbox({ className = '', fillRatio = 0.65, density
             const dx = p.x - pointer.x
             const dy = p.y - pointer.y
             const distSq = dx * dx + dy * dy
-            if (distSq < 140 * 140 && distSq > 0.01) {
+            if (distSq < 160 * 160 && distSq > 0.01) {
               const dist = Math.sqrt(distSq)
-              const near = (140 - dist) / 140
-              p.vx += (dx / dist) * near * 720 * dt + pdx * near * 14
-              p.vy += (dy / dist) * near * 720 * dt + pdy * near * 14
+              const near = (160 - dist) / 160
+              p.vx += (dx / dist) * near * 780 * dt + pdx * near * 16
+              p.vy += (dy / dist) * near * 780 * dt + pdy * near * 16
             }
           }
 
-          if (p.x < 10) {
-            p.x = 10
+          if (p.x < 12) {
+            p.x = 12
             p.vx = Math.abs(p.vx) * bounce
-          } else if (p.x > w - 10) {
-            p.x = w - 10
+          } else if (p.x > w - 12) {
+            p.x = w - 12
             p.vx = -Math.abs(p.vx) * bounce
           }
 
-          if (p.y > floor) {
+          if (p.y < top + 6) {
+            p.y = top + 6
+            if (p.vy < 0) p.vy *= -0.35
+          } else if (p.y > floor) {
             p.y = floor
-            p.vy = -Math.abs(p.vy) * bounce
-            p.vx *= 0.92
-            if (Math.abs(p.vy) < 28) p.vy = 0
-          }
-
-          // Keep pile inside the lower fill band
-          if (p.y < top) {
-            p.y = top
-            if (p.vy < 0) p.vy *= -0.25
+            if (p.vy > 0) p.vy *= -0.35
           }
         }
 
-        ctx!.globalAlpha = 0.78
+        ctx!.globalAlpha = 0.82
         ctx!.font = `${p.size}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`
         ctx!.textAlign = 'center'
         ctx!.textBaseline = 'middle'
-        if (Math.abs(p.rot) > 0.01) {
+        if (Math.abs(p.rot) > 0.02) {
           ctx!.save()
           ctx!.translate(p.x, p.y)
           ctx!.rotate(p.rot)

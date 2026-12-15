@@ -27,9 +27,9 @@ export default {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        soft: 'none',
-        card: 'none',
-        depth: 'none',
+        soft: '0 6px 20px rgba(20, 17, 15, 0.06)',
+        card: '0 4px 14px rgba(20, 17, 15, 0.05)',
+        depth: 'inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 12px rgba(20, 17, 15, 0.08)',
       },
       keyframes: {
         fadeUp: {

@@ -167,9 +167,9 @@ export function LoginPage() {
 
   return (
     <div className="app-surface relative min-h-screen overflow-hidden">
-      <SeasonalEmojiSandbox fillRatio={0.65} density={28} className="z-0" />
+      <SeasonalEmojiSandbox fillRatio={0.65} density={64} className="z-0" />
 
-      <header className="relative z-40 sticky top-0 border-b border-line/80 bg-snow/92 backdrop-blur-md">
+      <header className="relative z-40 sticky top-0 border-b border-line bg-white">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/login" className="flex items-center gap-2">
             <span className="brand-mark" aria-hidden>
