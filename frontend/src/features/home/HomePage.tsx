@@ -208,7 +208,7 @@ export function HomePage() {
 
   return (
     <div className="relative min-h-[70vh]">
-      <SeasonalEmojiSandbox fillRatio={0.65} density={48} className="z-0 opacity-90" />
+      <SeasonalEmojiSandbox fillRatio={0.65} density={28} className="z-0" />
 
       <div className="relative z-10 space-y-5">
         <section className="flex items-center gap-3">

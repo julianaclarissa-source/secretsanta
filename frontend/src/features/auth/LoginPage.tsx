@@ -35,42 +35,37 @@ function PostItFlow() {
   const steps = [
     {
       tone: 'postit postit-red',
-      title: 'Liste o que você quer',
-      body: 'Monte desejos com links e fotos — quem te tirou acerta o presente.',
+      title: 'Lista de desejos',
+      body: 'Links e fotos para acertar o presente.',
       rotate: '-rotate-1',
     },
     {
       tone: 'postit postit-white',
       title: 'Revelação no toque',
-      body: 'O nome sorteado fica escondido até você segurar — surpresa protegida.',
+      body: 'O nome só aparece quando você quiser.',
       rotate: 'rotate-1',
     },
     {
       tone: 'postit postit-green',
-      title: 'Converse no grupo',
-      body: 'Pistas anônimas e chat sem estragar a brincadeira.',
+      title: 'Chat do grupo',
+      body: 'Pistas anônimas sem estragar a surpresa.',
       rotate: '-rotate-[0.5deg]',
     },
   ]
 
   return (
-    <section className="relative z-10 mx-auto max-w-5xl px-4 pb-20 pt-6">
-      <p className="mb-8 text-center text-[11px] font-bold uppercase tracking-[0.28em] text-muted">
-        Como funciona
-      </p>
-      <div className="relative flex flex-col items-center gap-6 md:flex-row md:items-stretch md:justify-center md:gap-2">
+    <section className="relative z-10 mx-auto max-w-5xl px-4 pb-24 pt-10">
+      <div className="flex flex-col items-center gap-8 md:flex-row md:items-stretch md:justify-center md:gap-3">
         {steps.map((step, i) => (
           <div key={step.title} className="flex flex-col items-center md:flex-row md:items-center">
-            <article
-              className={`${step.tone} ${step.rotate} w-full max-w-[220px] hover:-translate-y-0.5 hover:shadow-soft`}
-            >
-              <p className="font-display text-lg font-extrabold leading-snug text-ink">{step.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-ink/75">{step.body}</p>
+            <article className={`${step.tone} ${step.rotate} w-full max-w-[280px] min-h-[160px]`}>
+              <p className="text-xl font-bold leading-snug tracking-tight text-ink">{step.title}</p>
+              <p className="mt-3 text-base leading-relaxed text-ink/70">{step.body}</p>
             </article>
             {i < steps.length - 1 && (
               <>
-                <HandArrow className="my-1 h-8 w-14 text-berry/55 md:hidden" />
-                <HandArrow className="mx-1 hidden h-10 w-16 shrink-0 text-berry/55 md:block" />
+                <HandArrow className="my-1 h-8 w-14 text-berry/50 md:hidden" />
+                <HandArrow className="mx-1 hidden h-10 w-16 shrink-0 text-berry/50 md:block" />
               </>
             )}
           </div>
@@ -172,15 +167,15 @@ export function LoginPage() {
 
   return (
     <div className="app-surface relative min-h-screen overflow-hidden">
-      <SeasonalEmojiSandbox fillRatio={0.65} density={48} className="z-0 opacity-80" />
+      <SeasonalEmojiSandbox fillRatio={0.65} density={28} className="z-0" />
 
-      <header className="relative z-40 sticky top-0 border-b border-line/80 bg-snow/90 backdrop-blur-md">
+      <header className="relative z-40 sticky top-0 border-b border-line/80 bg-snow/92 backdrop-blur-md">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/login" className="flex items-center gap-2">
             <span className="brand-mark" aria-hidden>
               AS
             </span>
-            <span className="font-display text-xl font-bold tracking-tight">
+            <span className="text-lg font-bold tracking-tight">
               <span className="text-forest">Amigo</span>{' '}
               <span className="text-berry">Secreto</span>
             </span>
@@ -315,18 +310,13 @@ export function LoginPage() {
       </header>
 
       <main className="relative z-10">
-        <section className="mx-auto max-w-4xl px-4 pb-6 pt-20 text-center animate-fadeUp">
-          <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl">
-            Amigo Secreto
+        <section className="mx-auto max-w-3xl px-4 pb-2 pt-24 text-center animate-fadeUp">
+          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-muted">Amigo Secreto</p>
+          <h1 className="mt-4 text-4xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl">
+            Organize o sorteio.
+            <span className="mt-1 block text-berry">Mantenha a surpresa.</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg font-medium leading-snug text-berry sm:text-xl">
-            A surpresa começa no sorteio. A diversão continua no grupo.
-          </p>
-          <p className="mx-auto mt-3 max-w-md text-base text-muted">
-            Revelação protegida, chat do grupo e listas de desejos — com a seriedade de um produto
-            premium.
-          </p>
-          <button type="button" className="btn-primary btn-lg mt-9" onClick={() => openAuth(false)}>
+          <button type="button" className="btn-primary mt-8" onClick={() => openAuth(false)}>
             Começar
           </button>
         </section>
@@ -334,9 +324,9 @@ export function LoginPage() {
         <PostItFlow />
       </main>
 
-      <footer className="relative z-10 border-t border-line/80 bg-snow/85 backdrop-blur-sm">
+      <footer className="relative z-10 border-t border-line/80 bg-snow/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
-          <p className="font-display font-bold text-ink">
+          <p className="font-bold text-ink">
             <span className="text-forest">Amigo</span> <span className="text-berry">Secreto</span>
           </p>
           <div className="flex flex-wrap gap-4">
