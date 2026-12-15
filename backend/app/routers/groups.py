@@ -226,8 +226,8 @@ def put_my_wishlist(
     user.wishlist = "\n".join(
         (f"{it['text']} {it['url']}".strip() if it["url"] else it["text"]) for it in cleaned
     )
-    from app.services.notifications import create_notification
     from app.models import DrawResult, DrawRun, GroupStatus
+    from app.services.notifications import create_notification
 
     runs = db.scalars(select(DrawRun).where(DrawRun.active.is_(True), DrawRun.group_id == group_id)).all()
     for run in runs:
