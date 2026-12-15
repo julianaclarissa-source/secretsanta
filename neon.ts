@@ -16,7 +16,7 @@ export default defineConfig({
           required: true,
         },
         EMAIL_FROM: {
-          value: process.env.EMAIL_FROM ?? "Amigo Secreto <noreply@amigosecreto.local>",
+          value: process.env.EMAIL_FROM ?? "Amigo Secreto <noreply@luaws.pl>",
           required: true,
         },
         RESEND_API_KEY: { value: process.env.RESEND_API_KEY, required: false },

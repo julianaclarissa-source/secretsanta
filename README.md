@@ -8,9 +8,29 @@ Plataforma web mobile-first para amigo secreto com privacidade (hold-to-reveal),
 - **API:** Neon Functions (Hono + Drizzle + `pg`) → branch-scoped HTTPS URL
 - **DB:** Neon Lakebase Postgres (project `still-bird-33066252`)
 - **Auth:** email/password JWT (HS256) — same claim shape as before
-- **E-mail:** Resend (simulado em `development` / `test`)
+- **E-mail:** Resend, sender `Amigo Secreto <noreply@luaws.pl>` (simulado em `development` / `test`)
 
 O backend Python em `backend/` permanece como referência; produção usa a Function `api`.
+
+## E-mail (Resend + domínio `luaws.pl`)
+
+Notificações operacionais (convite, sorteio, …) e o digest diário saem pela Function via Resend. Em `development`/`test` o envio é só logado (`simulated`); em produção precisa de domínio verificado + API key.
+
+1. Conta em [resend.com](https://resend.com) → **Domains** → Add `luaws.pl`.
+2. No DNS do domínio, adicionar os registros que o Resend mostrar (DKIM / SPF / opcional DMARC). Esperar status **Verified**.
+3. Em **API Keys**, criar uma key e colocar em `.env.local`:
+
+```bash
+RESEND_API_KEY=re_...
+EMAIL_FROM=Amigo Secreto <noreply@luaws.pl>
+APP_ENV=production   # só na Function de produção — senão o envio continua simulado
+```
+
+4. Redeploy da API: `neon deploy --env .env.local`.
+
+Qualquer endereço `@luaws.pl` funciona depois da verificação (ex.: `noreply@`, `amigo@`). O From tem de bater com o domínio verificado no Resend.
+
+Cadastro por e-mail exige confirmação: a API envia um link ` /verificar-email?token=… ` (From `noreply@luaws.pl`). Contas antigas já entram como verificadas.
 
 ## Desenvolvimento local
 

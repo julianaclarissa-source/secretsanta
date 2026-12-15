@@ -18,3 +18,4 @@ htmlcov/
 .mypy_cache/
 .venv/
 .neon
+.env.production.deploy

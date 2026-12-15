@@ -16,11 +16,23 @@ export const profiles = pgTable("profiles", {
   motto: varchar("motto", { length: 280 }).notNull().default(""),
   wishlist: text("wishlist").notNull().default(""),
   phone: varchar("phone", { length: 32 }),
+  emailVerified: boolean("email_verified").notNull().default(true),
   notifySino: boolean("notify_sino").notNull().default(true),
   notifyEmailDigest: boolean("notify_email_digest").notNull().default(true),
   notifyOperationalEmail: boolean("notify_operational_email")
     .notNull()
     .default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
+export const emailVerificationTokens = pgTable("email_verification_tokens", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  profileId: varchar("profile_id", { length: 36 })
+    .notNull()
+    .references(() => profiles.id),
+  token: varchar("token", { length: 64 }).notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

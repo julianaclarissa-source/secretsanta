@@ -75,6 +75,7 @@ export async function resolveUser(authHeader: string | undefined): Promise<AuthU
     motto: "",
     wishlist: "",
     phone: null,
+    emailVerified: true,
     notifySino: true,
     notifyEmailDigest: true,
     notifyOperationalEmail: true,

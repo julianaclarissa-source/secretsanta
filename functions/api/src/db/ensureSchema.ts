@@ -19,6 +19,16 @@ export async function ensureSchema(): Promise<void> {
     );
 
     ALTER TABLE profiles ADD COLUMN IF NOT EXISTS password_hash text;
+    ALTER TABLE profiles ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT true;
+
+    CREATE TABLE IF NOT EXISTS email_verification_tokens (
+      id varchar(36) PRIMARY KEY,
+      profile_id varchar(36) NOT NULL REFERENCES profiles(id),
+      token varchar(64) NOT NULL UNIQUE,
+      expires_at timestamptz NOT NULL,
+      used_at timestamptz,
+      created_at timestamptz DEFAULT now()
+    );
 
     CREATE TABLE IF NOT EXISTS groups (
       id varchar(36) PRIMARY KEY,

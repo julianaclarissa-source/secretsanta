@@ -25,7 +25,8 @@ type AuthState = {
   providers: AuthProviders
   loginTest: (userId: string) => Promise<void>
   loginEmail: (email: string, password: string) => Promise<void>
-  signupEmail: (email: string, password: string, nickname: string) => Promise<void>
+  signupEmail: (email: string, password: string, nickname: string) => Promise<{ needs_verification: boolean; email: string }>
+  resendVerification: (email: string) => Promise<string>
   loginGoogle: () => Promise<void>
   loginFacebook: () => Promise<void>
   logout: () => Promise<void>
@@ -106,12 +107,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await refresh()
         return
       }
-      const res = await api<{ access_token: string }>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
-      setAuthToken(res.access_token)
-      await refresh()
+      try {
+        const res = await api<{ access_token: string }>('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        })
+        setAuthToken(res.access_token)
+        await refresh()
+      } catch (err) {
+        const detail = (err as { detail?: unknown }).detail
+        if (
+          detail &&
+          typeof detail === 'object' &&
+          detail !== null &&
+          'code' in detail &&
+          (detail as { code: string }).code === 'email_not_verified'
+        ) {
+          const message =
+            'message' in detail && typeof (detail as { message: unknown }).message === 'string'
+              ? (detail as { message: string }).message
+              : 'Confirme seu e-mail antes de entrar.'
+          throw Object.assign(new Error(message), {
+            code: 'email_not_verified',
+            email:
+              'email' in detail && typeof (detail as { email: unknown }).email === 'string'
+                ? (detail as { email: string }).email
+                : email,
+          })
+        }
+        throw err
+      }
     },
     [refresh],
   )
@@ -126,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         if (error) throw error
         if (!data.session?.access_token) {
-          throw new Error('Conta criada. Confirme o e-mail antes de entrar.')
+          return { needs_verification: true, email }
         }
         setAuthToken(data.session.access_token)
         await refresh()
@@ -135,17 +160,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify({ nickname }),
         })
         await refresh()
-        return
+        return { needs_verification: false, email }
       }
-      const res = await api<{ access_token: string }>('/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({ email, password, nickname }),
-      })
+      const res = await api<{ needs_verification?: boolean; email?: string; access_token?: string }>(
+        '/auth/register',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email, password, nickname }),
+        },
+      )
+      if (res.needs_verification || !res.access_token) {
+        return { needs_verification: true, email: res.email || email }
+      }
       setAuthToken(res.access_token)
       await refresh()
+      return { needs_verification: false, email }
     },
     [refresh],
   )
+
+  const resendVerification = useCallback(async (email: string) => {
+    const res = await api<{ message: string }>('/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+    return res.message
+  }, [])
 
   const loginGoogle = useCallback(async () => {
     if (!supabaseConfigured || !supabase) {
@@ -187,6 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginTest,
       loginEmail,
       signupEmail,
+      resendVerification,
       loginGoogle,
       loginFacebook,
       logout,
@@ -200,6 +241,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginTest,
       loginEmail,
       signupEmail,
+      resendVerification,
       loginGoogle,
       loginFacebook,
       logout,

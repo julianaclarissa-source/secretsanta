@@ -26,6 +26,7 @@ function meOut(user: typeof profiles.$inferSelect) {
     wishlist: user.wishlist,
     email: user.email,
     phone: user.phone,
+    email_verified: user.emailVerified,
     notify_sino: user.notifySino,
     notify_email_digest: user.notifyEmailDigest,
     notify_operational_email: user.notifyOperationalEmail,

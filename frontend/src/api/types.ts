@@ -6,6 +6,7 @@ export type Profile = {
   motto: string
   wishlist: string
   phone?: string | null
+  email_verified?: boolean
   notify_sino: boolean
   notify_email_digest: boolean
   notify_operational_email: boolean

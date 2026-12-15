@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { AuthProvider, useAuth } from './features/auth/AuthContext'
 import { LoginPage } from './features/auth/LoginPage'
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage'
 import { HomePage } from './features/home/HomePage'
 import { GrupoInfoPage } from './features/groups/GrupoInfoPage'
 import { AdminPage } from './features/admin/AdminPage'
@@ -30,6 +31,7 @@ export default function App() {
     <AuthProvider>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/verificar-email" element={<VerifyEmailPage />} />
         <Route path="/convite/:token" element={<InviteAcceptPage />} />
         <Route path="/sobre" element={<SobrePage />} />
         <Route path="/faq" element={<FaqPage />} />

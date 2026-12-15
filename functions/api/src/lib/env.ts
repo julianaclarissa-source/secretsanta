@@ -31,7 +31,7 @@ export function getAppEnv(): AppEnv {
     appEnv,
     frontendUrl: process.env.FRONTEND_URL || "http://localhost:5188",
     emailFrom:
-      process.env.EMAIL_FROM || "Amigo Secreto <noreply@amigosecreto.local>",
+      process.env.EMAIL_FROM || "Amigo Secreto <noreply@luaws.pl>",
     resendApiKey: process.env.RESEND_API_KEY || "",
     enableTestSeed,
     allowTestAuth: truthy(process.env.ALLOW_TEST_AUTH),

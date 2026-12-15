@@ -74,6 +74,31 @@ export async function notifyOperational(
   });
 }
 
+export async function sendVerificationEmail(input: {
+  toEmail: string;
+  nickname: string;
+  verifyUrl: string;
+  userId: string;
+}) {
+  const env = getAppEnv();
+  if (env.appEnv === "development" || env.appEnv === "test" || !env.resendApiKey) {
+    console.info(`Verification link for ${input.toEmail}: ${input.verifyUrl}`);
+  }
+  await sendEmail({
+    toEmail: input.toEmail,
+    subject: "Confirme seu e-mail — Amigo Secreto",
+    html: `
+      <p>Olá ${input.nickname || ""}!</p>
+      <p>Para ativar sua conta no Amigo Secreto, confirme seu e-mail:</p>
+      <p><a href="${input.verifyUrl}">Confirmar e-mail</a></p>
+      <p>Ou copie este link:<br/><code>${input.verifyUrl}</code></p>
+      <p>O link expira em 24 horas. Se você não criou esta conta, ignore esta mensagem.</p>
+    `,
+    template: "email_verification",
+    userId: input.userId,
+  });
+}
+
 const DIGEST_SUBJECT = "Você tem novidades no seu Amigo Secreto";
 
 export async function sendDailyDigest(profile: Profile, itemsHtml: string) {

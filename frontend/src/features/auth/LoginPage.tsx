@@ -82,6 +82,7 @@ export function LoginPage() {
     providers,
     loginEmail,
     signupEmail,
+    resendVerification,
     loginGoogle,
     loginFacebook,
     loginTest,
@@ -92,6 +93,8 @@ export function LoginPage() {
   const [nickname, setNickname] = useState('')
   const [isSignup, setIsSignup] = useState(false)
   const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [pendingEmail, setPendingEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -119,12 +122,49 @@ export function LoginPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
+    setInfo('')
     setBusy(true)
     try {
-      if (isSignup) await signupEmail(email, password, nickname || email.split('@')[0])
-      else await loginEmail(email, password)
+      if (isSignup) {
+        const res = await signupEmail(email, password, nickname || email.split('@')[0])
+        if (res.needs_verification) {
+          setPendingEmail(res.email)
+          setInfo(
+            `Enviamos um link de confirmação para ${res.email}. Abra o e-mail para ativar a conta.`,
+          )
+        }
+      } else {
+        await loginEmail(email, password)
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha no login')
+      const code = (err as { code?: string }).code
+      const pending = (err as { email?: string }).email
+      if (code === 'email_not_verified') {
+        setPendingEmail(pending || email)
+        setError(err instanceof Error ? err.message : 'Confirme seu e-mail antes de entrar.')
+      } else {
+        setError(err instanceof Error ? err.message : 'Falha no login')
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onResend() {
+    const target = pendingEmail || email
+    if (!target) {
+      setError('Informe o e-mail para reenviar a confirmação.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setInfo('')
+    try {
+      const msg = await resendVerification(target)
+      setPendingEmail(target)
+      setInfo(msg)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao reenviar')
     } finally {
       setBusy(false)
     }
@@ -163,6 +203,7 @@ export function LoginPage() {
     setIsSignup(signup)
     setOpen(true)
     setError('')
+    setInfo('')
   }
 
   return (
@@ -243,9 +284,20 @@ export function LoginPage() {
                   autoComplete={isSignup ? 'new-password' : 'current-password'}
                 />
                 {error && <p className="text-sm text-berryDeep">{error}</p>}
+                {info && <p className="text-sm text-forest">{info}</p>}
                 <button type="submit" disabled={busy} className="btn-primary w-full">
                   {busy ? 'Aguarde…' : isSignup ? 'Criar conta' : 'Entrar'}
                 </button>
+                {(pendingEmail || error.includes('e-mail') || info.includes('confirmação')) && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={onResend}
+                    className="w-full text-center text-sm font-semibold text-forest underline"
+                  >
+                    Reenviar e-mail de confirmação
+                  </button>
+                )}
               </form>
 
               <div className="my-3 flex items-center gap-2 text-xs text-muted">
@@ -289,6 +341,7 @@ export function LoginPage() {
                 onClick={() => {
                   setIsSignup((v) => !v)
                   setError('')
+                  setInfo('')
                 }}
               >
                 {isSignup ? 'Já tenho conta — entrar' : 'Criar conta com e-mail'}
