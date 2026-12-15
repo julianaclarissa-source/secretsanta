@@ -91,7 +91,7 @@ export function HoldToReveal({ assignment, loading, onFirstReveal, compact }: Pr
         {!firstDone && mode === 'scratch' && !scratching && (
           <button
             type="button"
-            className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,#e86a6a_0_10px,#3d8f6e_10px_20px)] text-xs font-extrabold text-white shadow-depth"
+            className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,#9f1239_0_10px,#1f6b4a_10px_20px)] text-xs font-extrabold text-white shadow-depth"
             onClick={() => startFirstReveal()}
           >
             Raspe para revelar

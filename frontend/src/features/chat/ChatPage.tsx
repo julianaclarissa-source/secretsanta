@@ -2,7 +2,6 @@ import EmojiPicker, { type EmojiClickData, Theme } from 'emoji-picker-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../api/client'
 import type { Group, Member } from '../../api/types'
-import { marks } from '../../lib/marks'
 
 type ChatMsg = {
   id: string
@@ -143,7 +142,7 @@ function Composer({
               onClick={() => setShowEmoji(false)}
               aria-label="Fechar emojis"
             >
-              {marks.close}
+              ✕
             </button>
           </div>
           <EmojiPicker
@@ -179,12 +178,12 @@ function Composer({
           />
           <button
             type="button"
-            className="rounded-lg p-1.5 text-lg text-muted hover:bg-mist"
+            className="rounded-lg px-2 py-1 text-xs font-bold uppercase tracking-wide text-muted hover:bg-mist"
             onClick={() => setShowEmoji((v) => !v)}
             aria-label="Emoji"
             disabled={disabled}
           >
-            {marks.smile}
+            Emoji
           </button>
         </div>
         <button
@@ -194,7 +193,7 @@ function Composer({
           disabled={disabled || !value.trim()}
           aria-label="Enviar"
         >
-          {marks.send}
+          →
         </button>
       </div>
 
@@ -277,7 +276,7 @@ function MessageBubble({
                   className="inline-flex items-center gap-1 hover:text-berry hover:underline"
                   onClick={() => onDelete(m.id)}
                 >
-                  <span aria-hidden>{marks.trash}</span> Excluir
+                  Excluir
                 </button>
               )}
             </div>
@@ -515,7 +514,7 @@ export function ChatPage() {
                     onClick={cancelReply}
                     aria-label="Cancelar resposta"
                   >
-                    {marks.close}
+                    ✕
                   </button>
                 </div>
               )}

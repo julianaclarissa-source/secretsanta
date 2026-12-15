@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { api } from '../../api/client'
-import { marks } from '../../lib/marks'
+import { SeasonalEmojiSandbox } from '../../components/SeasonalEmojiSandbox'
 
 function HandArrow({ className = '' }: { className?: string }) {
   return (
@@ -16,14 +16,14 @@ function HandArrow({ className = '' }: { className?: string }) {
       <path
         d="M4 22 C 22 8, 48 6, 68 18"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2"
         strokeLinecap="round"
-        strokeDasharray="3 5"
+        strokeDasharray="2 6"
       />
       <path
         d="M60 10 L72 20 L58 28"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -34,43 +34,43 @@ function HandArrow({ className = '' }: { className?: string }) {
 function PostItFlow() {
   const steps = [
     {
-      tone: 'postit',
+      tone: 'postit postit-red',
       title: 'Liste o que você quer',
       body: 'Monte desejos com links e fotos — quem te tirou acerta o presente.',
-      rotate: '-rotate-2',
+      rotate: '-rotate-1',
     },
     {
-      tone: 'postit postit-coral',
+      tone: 'postit postit-white',
       title: 'Revelação no toque',
       body: 'O nome sorteado fica escondido até você segurar — surpresa protegida.',
       rotate: 'rotate-1',
     },
     {
-      tone: 'postit postit-mint',
+      tone: 'postit postit-green',
       title: 'Converse no grupo',
       body: 'Pistas anônimas e chat sem estragar a brincadeira.',
-      rotate: '-rotate-1',
+      rotate: '-rotate-[0.5deg]',
     },
   ]
 
   return (
-    <section className="mx-auto max-w-5xl px-4 pb-16 pt-4">
-      <p className="mb-8 text-center font-display text-sm font-bold uppercase tracking-[0.2em] text-muted">
+    <section className="relative z-10 mx-auto max-w-5xl px-4 pb-20 pt-6">
+      <p className="mb-8 text-center text-[11px] font-bold uppercase tracking-[0.28em] text-muted">
         Como funciona
       </p>
       <div className="relative flex flex-col items-center gap-6 md:flex-row md:items-stretch md:justify-center md:gap-2">
         {steps.map((step, i) => (
           <div key={step.title} className="flex flex-col items-center md:flex-row md:items-center">
             <article
-              className={`${step.tone} ${step.rotate} w-full max-w-[220px] transition hover:-translate-y-1 hover:shadow-soft`}
+              className={`${step.tone} ${step.rotate} w-full max-w-[220px] hover:-translate-y-0.5 hover:shadow-soft`}
             >
               <p className="font-display text-lg font-extrabold leading-snug text-ink">{step.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/75">{step.body}</p>
             </article>
             {i < steps.length - 1 && (
               <>
-                <HandArrow className="my-1 h-8 w-14 text-berry/70 md:hidden" />
-                <HandArrow className="mx-1 hidden h-10 w-16 shrink-0 text-berry/70 md:block" />
+                <HandArrow className="my-1 h-8 w-14 text-berry/55 md:hidden" />
+                <HandArrow className="mx-1 hidden h-10 w-16 shrink-0 text-berry/55 md:block" />
               </>
             )}
           </div>
@@ -171,12 +171,14 @@ export function LoginPage() {
   }
 
   return (
-    <div className="app-surface min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-snow/90 backdrop-blur-md">
+    <div className="app-surface relative min-h-screen overflow-hidden">
+      <SeasonalEmojiSandbox fillRatio={0.65} density={48} className="z-0 opacity-80" />
+
+      <header className="relative z-40 sticky top-0 border-b border-line/80 bg-snow/90 backdrop-blur-md">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/login" className="flex items-center gap-2">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-berrySoft to-berry text-xl shadow-depth">
-              {marks.brand}
+            <span className="brand-mark" aria-hidden>
+              AS
             </span>
             <span className="font-display text-xl font-bold tracking-tight">
               <span className="text-forest">Amigo</span>{' '}
@@ -190,7 +192,7 @@ export function LoginPage() {
             <button
               ref={buttonRef}
               type="button"
-              className="text-sm font-bold text-forest underline decoration-mint underline-offset-4 hover:text-pineDeep"
+              className="text-sm font-bold text-forest underline decoration-pine/40 underline-offset-4 hover:text-pineDeep"
               onClick={() => openAuth(false)}
             >
               Já tenho conta
@@ -208,11 +210,11 @@ export function LoginPage() {
                 </h3>
                 <button
                   type="button"
-                  className="rounded-full px-2 py-1 text-sm text-muted hover:bg-frost"
+                  className="rounded-lg px-2 py-1 text-sm text-muted hover:bg-frost"
                   onClick={() => setOpen(false)}
                   aria-label="Fechar"
                 >
-                  {marks.close}
+                  ✕
                 </button>
               </div>
 
@@ -312,21 +314,19 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main>
-        <section className="mx-auto max-w-4xl px-4 pb-8 pt-16 text-center animate-fadeUp">
-          <p className="mb-4 text-4xl animate-floaty" aria-hidden>
-            {marks.brand}
-          </p>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-6xl">
+      <main className="relative z-10">
+        <section className="mx-auto max-w-4xl px-4 pb-6 pt-20 text-center animate-fadeUp">
+          <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl">
             Amigo Secreto
           </h1>
-          <p className="mx-auto mt-4 max-w-lg font-display text-xl font-semibold text-berry sm:text-2xl">
+          <p className="mx-auto mt-5 max-w-xl text-lg font-medium leading-snug text-berry sm:text-xl">
             A surpresa começa no sorteio. A diversão continua no grupo.
           </p>
-          <p className="mx-auto mt-3 max-w-md text-base text-muted sm:text-lg">
-            Revelação protegida, chat do grupo e listas de desejos no mesmo lugar.
+          <p className="mx-auto mt-3 max-w-md text-base text-muted">
+            Revelação protegida, chat do grupo e listas de desejos — com a seriedade de um produto
+            premium.
           </p>
-          <button type="button" className="btn-primary btn-lg mt-8" onClick={() => openAuth(false)}>
+          <button type="button" className="btn-primary btn-lg mt-9" onClick={() => openAuth(false)}>
             Começar
           </button>
         </section>
@@ -334,7 +334,7 @@ export function LoginPage() {
         <PostItFlow />
       </main>
 
-      <footer className="border-t border-line/80 bg-snow/80 backdrop-blur-sm">
+      <footer className="relative z-10 border-t border-line/80 bg-snow/85 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
           <p className="font-display font-bold text-ink">
             <span className="text-forest">Amigo</span> <span className="text-berry">Secreto</span>

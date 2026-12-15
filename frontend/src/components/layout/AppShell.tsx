@@ -3,13 +3,10 @@ import { useAuth } from '../../features/auth/AuthContext'
 import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { Group, Notification } from '../../api/types'
-import { marks } from '../../lib/marks'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-xl px-3 py-2 text-sm font-bold transition ${
-    isActive
-      ? 'bg-mist text-ink shadow-sm'
-      : 'text-muted hover:bg-frost hover:text-ink'
+  `rounded-lg px-3 py-2 text-sm font-semibold tracking-tight transition duration-150 ${
+    isActive ? 'bg-mist text-ink' : 'text-muted hover:bg-frost hover:text-ink'
   }`
 
 export function AppShell() {
@@ -33,55 +30,46 @@ export function AppShell() {
 
   return (
     <div className="app-surface flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-snow/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-berrySoft to-berry text-lg shadow-depth">
-              {marks.brand}
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-snow/92 backdrop-blur-md">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3">
+          <Link to="/" className="flex items-center gap-2 justify-self-start">
+            <span className="brand-mark" aria-hidden>
+              AS
             </span>
             <span className="font-display text-lg font-bold tracking-tight">
               <span className="text-forest">Amigo</span>{' '}
               <span className="text-berry">Secreto</span>
             </span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
+
+          <nav className="hidden items-center gap-0.5 justify-self-center md:flex">
             <NavLink to="/" end className={linkClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden>{marks.home}</span> Home
-              </span>
+              Home
             </NavLink>
             <NavLink to="/chat" className={linkClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden>{marks.chat}</span> Chat
-              </span>
+              Chat
             </NavLink>
             <NavLink to="/grupo" className={linkClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden>{marks.groups}</span> Grupos
-              </span>
+              Grupos
             </NavLink>
             <NavLink to="/perfil" className={linkClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden>{marks.profile}</span> Meu perfil
-              </span>
+              Meu perfil
             </NavLink>
             {isAdmin && (
               <NavLink to="/admin" className={linkClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden>{marks.admin}</span> Admin
-                </span>
+                Admin
               </NavLink>
             )}
           </nav>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-2 justify-self-end">
             <Link
               to="/sino"
-              className="relative rounded-xl p-2 text-lg text-muted hover:bg-frost hover:text-ink"
-              aria-label="Central de notificações"
+              className="relative rounded-lg px-2.5 py-1.5 text-sm font-semibold text-muted transition hover:bg-frost hover:text-ink"
             >
-              <span aria-hidden>{marks.bell}</span>
+              Sino
               {unread > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[10px] font-bold text-white shadow-sm">
+                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[10px] font-bold text-white">
                   {unread}
                 </span>
               )}
@@ -89,7 +77,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => logout()}
-              className="rounded-xl px-2 py-1 text-xs font-bold text-muted hover:text-ink"
+              className="rounded-lg px-2 py-1 text-xs font-bold text-muted transition hover:text-ink"
             >
               Sair
             </button>
@@ -103,22 +91,22 @@ export function AppShell() {
             </Link>
           </div>
         )}
-        <nav className="flex gap-1 overflow-x-auto border-t border-mist px-2 py-1 md:hidden">
+        <nav className="flex justify-center gap-1 overflow-x-auto border-t border-mist px-2 py-1 md:hidden">
           <NavLink to="/" end className={linkClass}>
-            {marks.home} Home
+            Home
           </NavLink>
           <NavLink to="/chat" className={linkClass}>
-            {marks.chat} Chat
+            Chat
           </NavLink>
           <NavLink to="/grupo" className={linkClass}>
-            {marks.groups} Grupos
+            Grupos
           </NavLink>
           <NavLink to="/perfil" className={linkClass}>
-            {marks.profile} Perfil
+            Perfil
           </NavLink>
           {isAdmin && (
             <NavLink to="/admin" className={linkClass}>
-              {marks.admin} Admin
+              Admin
             </NavLink>
           )}
         </nav>
@@ -128,7 +116,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <footer className="mt-auto border-t border-line/80 bg-snow/80 backdrop-blur-sm">
+      <footer className="mt-auto border-t border-line/80 bg-snow/85 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
           <p className="font-display font-bold text-ink">
             <span className="text-forest">Amigo</span> <span className="text-berry">Secreto</span>

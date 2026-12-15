@@ -6,24 +6,21 @@ import { GroupFormModal, emptyGroupForm, formToPayload } from '../../components/
 import { HoldToReveal } from '../../components/reveal/HoldToReveal'
 import { SeasonalEmojiSandbox } from '../../components/SeasonalEmojiSandbox'
 import { formatDateTime } from '../../lib/dateFormat'
-import { marks, noteMark } from '../../lib/marks'
+import { noteMark } from '../../lib/marks'
 import { useAuth } from '../auth/AuthContext'
 
 function noteStyle(n: Notification) {
   const key = noteMark(n.type, n.title, n.body)
   if (key === 'cancel') {
-    return { emoji: marks.cancel, className: 'border-berry/25 bg-red-50/80 text-berryDeep' }
+    return { className: 'border-berry/25 bg-red-50/80 text-berryDeep' }
   }
   if (key === 'party') {
-    return { emoji: marks.party, className: 'border-mint/40 bg-mintSoft/60 text-pineDeep' }
+    return { className: 'border-mint/40 bg-mintSoft/60 text-pineDeep' }
   }
   if (key === 'wishlist') {
-    return { emoji: marks.wishlist, className: 'border-amber-200 bg-amber-50/80 text-amber-900' }
+    return { className: 'border-amber-200 bg-amber-50/80 text-amber-900' }
   }
-  if (key === 'chat') {
-    return { emoji: marks.chat, className: 'border-line bg-snow text-ink' }
-  }
-  return { emoji: marks.bell, className: 'border-line bg-snow text-ink' }
+  return { className: 'border-line bg-snow text-ink' }
 }
 
 function statusLabel(s: string) {
@@ -74,9 +71,7 @@ function ActiveGroupCard({
                 const s = noteStyle(n)
                 return (
                   <li key={n.id} className={`rounded-lg border px-2.5 py-1.5 text-xs ${s.className}`}>
-                    <span className="font-bold">
-                      {s.emoji} {n.title}
-                    </span>
+                    <span className="font-bold">{n.title}</span>
                   </li>
                 )
               })}
@@ -90,16 +85,16 @@ function ActiveGroupCard({
 
           <div className="mt-auto flex flex-wrap gap-2">
             <Link to="/chat" className="chip">
-              <span aria-hidden>{marks.chat}</span> Chat
+              Chat
             </Link>
             <Link to="/grupo" className="chip">
-              <span aria-hidden>{marks.groups}</span> Ver grupo
+              Ver grupo
             </Link>
             <Link to="/sino" className="chip">
-              <span aria-hidden>{marks.bell}</span> Sino
+              Sino
             </Link>
             <Link to="/perfil" className="chip border border-line bg-snow">
-              <span aria-hidden>{marks.wishlist}</span> Desejos
+              Desejos
             </Link>
           </div>
         </div>
@@ -186,7 +181,7 @@ export function HomePage() {
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <button type="button" onClick={() => setCreateOpen(true)} className="btn-primary">
-          <span aria-hidden>{marks.create}</span> Criar grupo
+          Criar grupo
         </button>
         <div className="rounded-xl border border-line bg-frost/50 p-3">
           <p className="text-xs font-extrabold uppercase tracking-wide text-muted">Usar convite</p>
@@ -213,7 +208,7 @@ export function HomePage() {
 
   return (
     <div className="relative min-h-[70vh]">
-      <SeasonalEmojiSandbox className="z-0 opacity-90" />
+      <SeasonalEmojiSandbox fillRatio={0.65} density={48} className="z-0 opacity-90" />
 
       <div className="relative z-10 space-y-5">
         <section className="flex items-center gap-3">

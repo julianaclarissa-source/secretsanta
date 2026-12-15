@@ -9,7 +9,6 @@ import {
 } from '../../components/GroupFormModal'
 import { HoldToReveal } from '../../components/reveal/HoldToReveal'
 import { formatDateTime } from '../../lib/dateFormat'
-import { marks } from '../../lib/marks'
 import { parseWishlist } from '../../lib/wishlist'
 
 function statusLabel(s: string) {
@@ -154,7 +153,7 @@ export function GrupoInfoPage() {
                     setMenuFor((cur) => (cur === g.id ? null : g.id))
                   }}
                 >
-                  {marks.more}
+                  ···
                 </button>
               </div>
               {menuFor === g.id && (
@@ -325,7 +324,7 @@ export function GrupoInfoPage() {
           className="btn-primary mt-3 w-full"
           onClick={() => setCreateOpen(true)}
         >
-          <span aria-hidden>{marks.create}</span> Criar grupo
+          Criar grupo
         </button>
         <GroupList title="Ativos" items={activeGroups} />
         <GroupList title="Encerrados / passados" items={pastGroups} />
