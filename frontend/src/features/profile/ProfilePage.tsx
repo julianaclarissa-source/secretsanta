@@ -127,7 +127,7 @@ export function ProfilePage() {
         {msg && (
           <p
             role="status"
-            className="mt-3 rounded-xl border border-forest/20 bg-emerald-50 px-3 py-2 text-sm font-semibold text-forest"
+            className="mt-3 rounded-xl border border-mint/40 bg-mintSoft/70 px-3 py-2 text-sm font-semibold text-pineDeep"
           >
             {msg}
           </p>
@@ -135,7 +135,7 @@ export function ProfilePage() {
         {err && (
           <p
             role="alert"
-            className="mt-3 rounded-xl border border-berry/20 bg-red-50 px-3 py-2 text-sm font-semibold text-berry"
+            className="mt-3 rounded-xl border border-berry/25 bg-red-50/80 px-3 py-2 text-sm font-semibold text-berryDeep"
           >
             {err}
           </p>
@@ -149,10 +149,10 @@ export function ProfilePage() {
               <img
                 src={form.photo_url}
                 alt=""
-                className="h-24 w-24 rounded-full object-cover ring-2 ring-[#e4e6eb]"
+                className="h-24 w-24 rounded-full object-cover ring-2 ring-mist"
               />
             ) : (
-              <div className="grid h-24 w-24 place-items-center rounded-full bg-[#e4e6eb] text-2xl font-bold text-[#65676b]">
+              <div className="grid h-24 w-24 place-items-center rounded-full bg-mist text-2xl font-bold text-muted">
                 {(form.nickname || '?').slice(0, 1).toUpperCase()}
               </div>
             )}
@@ -197,11 +197,11 @@ export function ProfilePage() {
                 key={a.id}
                 type="button"
                 className={`rounded-full ring-2 ${
-                  form.photo_url === a.url ? 'ring-berry' : 'ring-transparent hover:ring-[#ced0d4]'
+                  form.photo_url === a.url ? 'ring-berry' : 'ring-transparent hover:ring-line'
                 }`}
                 onClick={() => setForm({ ...form, photo_url: a.url })}
               >
-                <img src={a.url} alt="" className="h-12 w-12 rounded-full bg-[#f0f2f5]" />
+                <img src={a.url} alt="" className="h-12 w-12 rounded-full bg-frost" />
               </button>
             ))}
           </div>

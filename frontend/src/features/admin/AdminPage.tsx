@@ -352,7 +352,7 @@ export function AdminPage() {
                 type="button"
                 onClick={() => setGid(g.id)}
                 className={`w-full rounded-lg px-2 py-2 text-left ${
-                  g.id === gid ? 'bg-[#e4e6eb] text-ink' : 'text-muted hover:bg-[#f0f2f5]'
+                  g.id === gid ? 'bg-mist text-ink' : 'text-muted hover:bg-frost'
                 }`}
               >
                 <span className="font-semibold">
@@ -407,7 +407,7 @@ export function AdminPage() {
                   Data do sorteio
                   <input
                     type="datetime-local"
-                    className="field mt-1 disabled:cursor-not-allowed disabled:bg-[#f0f2f5] disabled:text-muted"
+                    className="field mt-1 disabled:cursor-not-allowed disabled:bg-frost disabled:text-muted"
                     value={toDatetimeLocalValue(current.draw_at)}
                     disabled={drawAtLocked}
                     onChange={(e) =>
@@ -440,7 +440,7 @@ export function AdminPage() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      className="rounded-xl bg-pine px-4 py-2 font-semibold text-white"
+                      className="btn-accent"
                       onClick={() => runDraw(null)}
                       disabled={current.status === 'drawn'}
                     >
@@ -448,7 +448,7 @@ export function AdminPage() {
                     </button>
                     <button
                       type="button"
-                      className="rounded-xl border border-berry px-4 py-2 font-semibold text-berry disabled:opacity-40"
+                      className="btn-danger"
                       onClick={cancelDraw}
                       disabled={groupLocked || current.status !== 'drawn'}
                     >
@@ -456,7 +456,7 @@ export function AdminPage() {
                     </button>
                     <button
                       type="button"
-                      className="rounded-xl bg-berry px-4 py-2 font-semibold text-white disabled:opacity-40"
+                      className="btn-primary"
                       onClick={cancelEntireGroup}
                       disabled={groupLocked}
                     >
@@ -474,14 +474,14 @@ export function AdminPage() {
                   )}
 
                   {inviteHidden ? (
-                    <div className="rounded-xl bg-[#f0f2f5] px-3 py-2 text-sm text-ink/80">
+                    <div className="rounded-xl bg-frost px-3 py-2 text-sm text-ink/80">
                       Status: <b>{current.status}</b>
                       <p className="mt-1 text-muted">
                         Para convidar novas pessoas, cancele o sorteio e realize um novo.
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-[#f0f2f5] px-3 py-2 text-sm">
+                    <div className="rounded-xl bg-frost px-3 py-2 text-sm">
                       Status: <b>{current.status}</b> · Convite: <b>{current.invite_code}</b> · link{' '}
                       <a className="text-pine underline" href={inviteUrl}>
                         {inviteUrl}
@@ -534,7 +534,7 @@ export function AdminPage() {
                           alt={preset.label}
                           className="aspect-[4/3] w-full object-cover"
                         />
-                        <span className="block bg-[#f0f2f5] px-2 py-1 text-xs font-semibold">
+                        <span className="block bg-frost px-2 py-1 text-xs font-semibold">
                           {preset.label}
                         </span>
                       </button>
@@ -542,7 +542,7 @@ export function AdminPage() {
                   })}
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-pine">
-                  <span className="rounded-lg border border-pine px-3 py-1.5">Enviar imagem</span>
+                  <span className="btn-ghost btn-sm">Enviar imagem</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -600,7 +600,7 @@ export function AdminPage() {
               </label>
               <button
                 type="button"
-                className="rounded-lg bg-pine px-3 py-1.5 text-sm font-semibold text-white"
+                className="btn-accent btn-sm"
                 onClick={addExclusion}
               >
                 Adicionar exclusão
@@ -613,7 +613,7 @@ export function AdminPage() {
                 return (
                   <li
                     key={ex.restriction_id}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-[#f0f2f5] px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-lg bg-frost px-3 py-2"
                   >
                     <span>
                       <span className="mr-2 text-muted">#{idx + 1}</span>
@@ -665,7 +665,7 @@ export function AdminPage() {
               </button>
               <button
                 type="button"
-                className="rounded-lg bg-pine px-3 py-1.5 text-sm font-semibold text-white"
+                className="btn-accent btn-sm"
                 onClick={async () => {
                   try {
                     const emails = validated
@@ -743,7 +743,7 @@ export function AdminPage() {
                             className="h-8 w-8 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="grid h-8 w-8 place-items-center rounded-full bg-[#f0f2f5] text-xs font-bold text-pine">
+                          <div className="grid h-8 w-8 place-items-center rounded-full bg-mist text-xs font-bold text-pine">
                             {m.profile.nickname.slice(0, 1).toUpperCase()}
                           </div>
                         )}
@@ -876,7 +876,7 @@ export function AdminPage() {
             {assistedReveal.motto && <p className="text-sm text-muted">{assistedReveal.motto}</p>}
             <button
               type="button"
-              className="mt-4 rounded-xl bg-pine px-4 py-2 text-white"
+              className="btn-accent mt-4"
               onClick={() => setAssistedReveal(null)}
             >
               Fechar

@@ -1,8 +1,84 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Gift, Heart, MessageCircle, Shield, X } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { api } from '../../api/client'
+import { marks } from '../../lib/marks'
+
+function HandArrow({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 80 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path
+        d="M4 22 C 22 8, 48 6, 68 18"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeDasharray="3 5"
+      />
+      <path
+        d="M60 10 L72 20 L58 28"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function PostItFlow() {
+  const steps = [
+    {
+      tone: 'postit',
+      title: 'Liste o que você quer',
+      body: 'Monte desejos com links e fotos — quem te tirou acerta o presente.',
+      rotate: '-rotate-2',
+    },
+    {
+      tone: 'postit postit-coral',
+      title: 'Revelação no toque',
+      body: 'O nome sorteado fica escondido até você segurar — surpresa protegida.',
+      rotate: 'rotate-1',
+    },
+    {
+      tone: 'postit postit-mint',
+      title: 'Converse no grupo',
+      body: 'Pistas anônimas e chat sem estragar a brincadeira.',
+      rotate: '-rotate-1',
+    },
+  ]
+
+  return (
+    <section className="mx-auto max-w-5xl px-4 pb-16 pt-4">
+      <p className="mb-8 text-center font-display text-sm font-bold uppercase tracking-[0.2em] text-muted">
+        Como funciona
+      </p>
+      <div className="relative flex flex-col items-center gap-6 md:flex-row md:items-stretch md:justify-center md:gap-2">
+        {steps.map((step, i) => (
+          <div key={step.title} className="flex flex-col items-center md:flex-row md:items-center">
+            <article
+              className={`${step.tone} ${step.rotate} w-full max-w-[220px] transition hover:-translate-y-1 hover:shadow-soft`}
+            >
+              <p className="font-display text-lg font-extrabold leading-snug text-ink">{step.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75">{step.body}</p>
+            </article>
+            {i < steps.length - 1 && (
+              <>
+                <HandArrow className="my-1 h-8 w-14 text-berry/70 md:hidden" />
+                <HandArrow className="mx-1 hidden h-10 w-16 shrink-0 text-berry/70 md:block" />
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 export function LoginPage() {
   const {
@@ -88,40 +164,43 @@ export function LoginPage() {
     }
   }
 
+  function openAuth(signup = false) {
+    setIsSignup(signup)
+    setOpen(true)
+    setError('')
+  }
+
   return (
-    <div className="min-h-screen bg-[#f0f2f5]">
-      <header className="sticky top-0 z-40 border-b border-[#ced0d4] bg-white">
+    <div className="app-surface min-h-screen">
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-snow/90 backdrop-blur-md">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/login" className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-berry text-white">
-              <Gift size={18} />
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-berrySoft to-berry text-xl shadow-depth">
+              {marks.brand}
             </span>
             <span className="font-display text-xl font-bold tracking-tight">
               <span className="text-forest">Amigo</span>{' '}
               <span className="text-berry">Secreto</span>
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Link to="/faq" className="hidden text-sm font-semibold text-muted hover:text-ink sm:inline">
               Ajuda
             </Link>
             <button
               ref={buttonRef}
               type="button"
-              className="btn-primary py-2 px-4 text-sm"
-              onClick={() => {
-                setOpen((v) => !v)
-                setError('')
-              }}
+              className="text-sm font-bold text-forest underline decoration-mint underline-offset-4 hover:text-pineDeep"
+              onClick={() => openAuth(false)}
             >
-              Entrar
+              Já tenho conta
             </button>
           </div>
 
           {open && (
             <div
               ref={panelRef}
-              className="absolute right-4 top-[calc(100%+8px)] z-50 w-[min(100vw-2rem,22rem)] rounded-2xl border border-[#ced0d4] bg-white p-4 shadow-lg animate-fadeUp"
+              className="absolute right-4 top-[calc(100%+8px)] z-50 w-[min(100vw-2rem,22rem)] panel p-4 animate-fadeUp"
             >
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-display text-lg font-bold text-ink">
@@ -129,11 +208,11 @@ export function LoginPage() {
                 </h3>
                 <button
                   type="button"
-                  className="rounded-full p-1 text-[#65676b] hover:bg-[#f0f2f5]"
+                  className="rounded-full px-2 py-1 text-sm text-muted hover:bg-frost"
                   onClick={() => setOpen(false)}
                   aria-label="Fechar"
                 >
-                  <X size={16} />
+                  {marks.close}
                 </button>
               </div>
 
@@ -166,42 +245,46 @@ export function LoginPage() {
                   minLength={6}
                   autoComplete={isSignup ? 'new-password' : 'current-password'}
                 />
-                {error && <p className="text-sm text-berry">{error}</p>}
-                <button type="submit" disabled={busy} className="btn-primary w-full py-2.5 text-sm">
+                {error && <p className="text-sm text-berryDeep">{error}</p>}
+                <button type="submit" disabled={busy} className="btn-primary w-full">
                   {busy ? 'Aguarde…' : isSignup ? 'Criar conta' : 'Entrar'}
                 </button>
               </form>
 
-              <div className="my-3 flex items-center gap-2 text-xs text-[#65676b]">
-                <span className="h-px flex-1 bg-[#e4e6eb]" />
+              <div className="my-3 flex items-center gap-2 text-xs text-muted">
+                <span className="h-px flex-1 bg-mist" />
                 ou
-                <span className="h-px flex-1 bg-[#e4e6eb]" />
+                <span className="h-px flex-1 bg-mist" />
               </div>
 
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onSocial('google')}
-                  className="btn-ghost w-full py-2 text-sm"
-                >
-                  Continuar com Google
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onSocial('facebook')}
-                  className="btn-ghost w-full py-2 text-sm"
-                >
-                  Continuar com Facebook
-                </button>
-                {!providers.google && (
-                  <p className="text-[11px] leading-snug text-[#65676b]">
-                    Google/Facebook ficam ativos quando o Supabase (OAuth) estiver configurado. Por
-                    agora use e-mail e senha.
-                  </p>
-                )}
-              </div>
+              {providers.google || providers.facebook ? (
+                <div className="space-y-2">
+                  {providers.google && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onSocial('google')}
+                      className="btn-ghost w-full btn-sm"
+                    >
+                      Continuar com Google
+                    </button>
+                  )}
+                  {providers.facebook && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onSocial('facebook')}
+                      className="btn-ghost w-full btn-sm"
+                    >
+                      Continuar com Facebook
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[11px] leading-snug text-muted">
+                  Login social (Google/Facebook) ainda não está configurado. Use e-mail e senha.
+                </p>
+              )}
 
               <button
                 type="button"
@@ -219,9 +302,9 @@ export function LoginPage() {
                   type="button"
                   disabled={busy}
                   onClick={quickDemo}
-                  className="mt-3 w-full rounded-xl border border-dashed border-[#ced0d4] px-3 py-2 text-xs font-semibold text-[#65676b] hover:bg-[#f0f2f5]"
+                  className="mt-3 w-full text-center text-xs font-medium text-muted hover:text-ink"
                 >
-                  {busy ? 'Preparando demo…' : 'Entrar com grupo demo (teste)'}
+                  {busy ? 'Preparando demo…' : 'Experimentar demo'}
                 </button>
               )}
             </div>
@@ -230,63 +313,45 @@ export function LoginPage() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-4xl px-4 pb-10 pt-14 text-center animate-fadeUp">
-          <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
-            A surpresa começa no sorteio.
-            <span className="mt-2 block text-berry">A diversão continua no grupo.</span>
+        <section className="mx-auto max-w-4xl px-4 pb-8 pt-16 text-center animate-fadeUp">
+          <p className="mb-4 text-4xl animate-floaty" aria-hidden>
+            {marks.brand}
+          </p>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-6xl">
+            Amigo Secreto
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-muted sm:text-lg">
+          <p className="mx-auto mt-4 max-w-lg font-display text-xl font-semibold text-berry sm:text-2xl">
+            A surpresa começa no sorteio. A diversão continua no grupo.
+          </p>
+          <p className="mx-auto mt-3 max-w-md text-base text-muted sm:text-lg">
             Revelação protegida, chat do grupo e listas de desejos no mesmo lugar.
           </p>
-          <button
-            type="button"
-            className="btn-primary mt-6"
-            onClick={() => {
-              setOpen(true)
-              setError('')
-            }}
-          >
-            Entrar ou criar conta
+          <button type="button" className="btn-primary btn-lg mt-8" onClick={() => openAuth(false)}>
+            Começar
           </button>
         </section>
 
-        <section className="mx-auto grid max-w-5xl gap-4 px-4 pb-14 sm:grid-cols-3">
-          {[
-            {
-              icon: Heart,
-              title: 'Liste o que você quer',
-              body: 'Monte sua lista de desejos com links e fotos para quem te tirou acertar o presente.',
-            },
-            {
-              icon: Shield,
-              title: 'Revelação só no toque',
-              body: 'Hold-to-reveal: o nome sorteado fica oculto na tela até você segurar o botão.',
-            },
-            {
-              icon: MessageCircle,
-              title: 'Converse no fórum',
-              body: 'Mande pistas anônimas ou mensagens no chat do grupo sem estragar a surpresa.',
-            },
-          ].map((item) => (
-            <article key={item.title} className="panel p-5 text-left">
-              <item.icon className="text-berry" size={28} />
-              <h2 className="mt-3 font-display text-lg font-bold text-ink">{item.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
-            </article>
-          ))}
-        </section>
+        <PostItFlow />
       </main>
 
-      <footer className="border-t border-[#ced0d4] bg-white">
+      <footer className="border-t border-line/80 bg-snow/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
           <p className="font-display font-bold text-ink">
             <span className="text-forest">Amigo</span> <span className="text-berry">Secreto</span>
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link to="/sobre" className="hover:text-ink">Sobre</Link>
-            <Link to="/faq" className="hover:text-ink">Ajuda</Link>
-            <Link to="/contato" className="hover:text-ink">Contato</Link>
-            <Link to="/privacidade" className="hover:text-ink">Privacidade</Link>
+            <Link to="/sobre" className="hover:text-ink">
+              Sobre
+            </Link>
+            <Link to="/faq" className="hover:text-ink">
+              Ajuda
+            </Link>
+            <Link to="/contato" className="hover:text-ink">
+              Contato
+            </Link>
+            <Link to="/privacidade" className="hover:text-ink">
+              Privacidade
+            </Link>
           </div>
         </div>
       </footer>

@@ -1,4 +1,3 @@
-import { MoreHorizontal, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../api/client'
 import type { Assignment, Group, Member } from '../../api/types'
@@ -10,6 +9,7 @@ import {
 } from '../../components/GroupFormModal'
 import { HoldToReveal } from '../../components/reveal/HoldToReveal'
 import { formatDateTime } from '../../lib/dateFormat'
+import { marks } from '../../lib/marks'
 import { parseWishlist } from '../../lib/wishlist'
 
 function statusLabel(s: string) {
@@ -130,7 +130,7 @@ export function GrupoInfoPage() {
             <li key={g.id} className="relative">
               <div
                 className={`flex items-start gap-1 rounded-lg ${
-                  g.id === gid ? 'bg-[#e4e6eb] text-ink' : 'text-muted hover:bg-[#f0f2f5]'
+                  g.id === gid ? 'bg-mist text-ink' : 'text-muted hover:bg-frost'
                 }`}
               >
                 <button
@@ -147,24 +147,24 @@ export function GrupoInfoPage() {
                 </button>
                 <button
                   type="button"
-                  className="mt-1 rounded-md p-1.5 text-[#65676b] hover:bg-white/80"
+                  className="mt-1 rounded-md p-1.5 text-muted hover:bg-snow/80"
                   aria-label="Mais opções"
                   onClick={(e) => {
                     e.stopPropagation()
                     setMenuFor((cur) => (cur === g.id ? null : g.id))
                   }}
                 >
-                  <MoreHorizontal size={16} />
+                  {marks.more}
                 </button>
               </div>
               {menuFor === g.id && (
                 <div
                   ref={menuRef}
-                  className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-[#ced0d4] bg-white py-1 shadow-lg"
+                  className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-line bg-snow py-1 shadow-soft"
                 >
                   <button
                     type="button"
-                    className="block w-full px-3 py-2 text-left text-sm hover:bg-[#f0f2f5]"
+                    className="block w-full px-3 py-2 text-left text-sm hover:bg-frost"
                     onClick={() => openClone(g)}
                   >
                     Clonar / copiar grupo
@@ -287,7 +287,7 @@ export function GrupoInfoPage() {
                           <WishlistCell raw={m.wishlist || m.profile.wishlist} />
                         </td>
                         <td className="py-3">
-                          <span className="status-pill bg-mist text-forest">
+                          <span className="status-pill bg-mintSoft text-pineDeep">
                             {statusLabel(m.status)}
                           </span>
                         </td>
@@ -322,10 +322,10 @@ export function GrupoInfoPage() {
         <h2 className="font-display text-lg font-bold text-ink">Grupos</h2>
         <button
           type="button"
-          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-berry px-3 py-2.5 text-sm font-bold text-white hover:brightness-105"
+          className="btn-primary mt-3 w-full"
           onClick={() => setCreateOpen(true)}
         >
-          <Plus size={16} /> Criar novo grupo
+          <span aria-hidden>{marks.create}</span> Criar grupo
         </button>
         <GroupList title="Ativos" items={activeGroups} />
         <GroupList title="Encerrados / passados" items={pastGroups} />

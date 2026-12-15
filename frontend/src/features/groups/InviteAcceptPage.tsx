@@ -41,12 +41,12 @@ export function InviteAcceptPage() {
   }, [token, user, loading, navigate])
 
   return (
-    <div className="grid min-h-screen place-items-center bg-snow px-4">
-      <div className="max-w-md rounded-2xl bg-white p-8 text-center shadow-soft">
-        <h1 className="font-display text-2xl text-pineDeep">Convite</h1>
-        <p className="mt-3 text-ink/70">{message}</p>
+    <div className="app-surface grid min-h-screen place-items-center px-4">
+      <div className="panel max-w-md p-8 text-center shadow-soft">
+        <h1 className="font-display text-2xl font-bold text-ink">Convite</h1>
+        <p className="mt-3 text-muted">{message}</p>
         {status === 'error' && (
-          <Link to="/" className="mt-4 inline-block text-pine underline">
+          <Link to="/" className="mt-4 inline-block font-bold text-forest underline">
             Ir para a Home
           </Link>
         )}

@@ -51,8 +51,8 @@ export function GroupFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#ced0d4] bg-white p-5 shadow-lg">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/35 p-4 backdrop-blur-[2px]">
+      <div className="panel w-full max-w-md p-5 shadow-soft">
         <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
         <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
           <label className="block text-sm">
@@ -84,12 +84,12 @@ export function GroupFormModal({
               onChange={(e) => setForm({ ...form, delivery_at: e.target.value })}
             />
           </label>
-          {error && <p className="text-sm text-berry">{error}</p>}
+          {error && <p className="text-sm text-berryDeep">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" className="btn-ghost px-4 py-2 text-sm" onClick={onClose}>
+            <button type="button" className="btn-ghost btn-sm" onClick={onClose}>
               Cancelar
             </button>
-            <button type="submit" className="btn-primary px-4 py-2 text-sm" disabled={busy}>
+            <button type="submit" className="btn-primary btn-sm" disabled={busy}>
               {busy ? 'Salvando…' : submitLabel}
             </button>
           </div>

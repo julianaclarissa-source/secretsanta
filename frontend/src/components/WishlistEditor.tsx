@@ -49,9 +49,9 @@ export function WishlistEditor({ items, onChange, disabled }: Props) {
 
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-xl border border-[#ced0d4]">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[480px] text-left text-sm">
-          <thead className="bg-[#f0f2f5] text-xs uppercase tracking-wide text-[#65676b]">
+          <thead className="bg-frost text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="w-10 px-2 py-2">#</th>
               <th className="px-2 py-2">Item</th>
@@ -63,14 +63,14 @@ export function WishlistEditor({ items, onChange, disabled }: Props) {
           <tbody>
             {items.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-4 text-center text-[#65676b]">
+                <td colSpan={5} className="px-3 py-4 text-center text-muted">
                   Nenhum item — adicione ou cole uma lista.
                 </td>
               </tr>
             )}
             {items.map((it, idx) => (
-              <tr key={idx} className="border-t border-[#e4e6eb]">
-                <td className="px-2 py-1.5 text-[#65676b]">{idx + 1}</td>
+              <tr key={idx} className="border-t border-mist">
+                <td className="px-2 py-1.5 text-muted">{idx + 1}</td>
                 <td className="px-2 py-1.5">
                   <input
                     className="field py-1.5 text-sm"
@@ -117,24 +117,29 @@ export function WishlistEditor({ items, onChange, disabled }: Props) {
         </table>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-ghost px-3 py-1.5 text-sm" disabled={disabled} onClick={addRow}>
+        <button type="button" className="btn-ghost btn-sm" disabled={disabled} onClick={addRow}>
           + Adicionar item
         </button>
         <button
           type="button"
-          className="btn-ghost px-3 py-1.5 text-sm"
+          className="btn-ghost btn-sm"
           disabled={disabled}
           onClick={() => setPasteOpen((v) => !v)}
         >
           Colar lista
         </button>
-        <button type="button" className="btn-ghost px-3 py-1.5 text-sm" disabled={disabled || !items.length} onClick={copyAll}>
+        <button
+          type="button"
+          className="btn-ghost btn-sm"
+          disabled={disabled || !items.length}
+          onClick={copyAll}
+        >
           Copiar lista
         </button>
       </div>
       {pasteOpen && (
-        <div className="space-y-2 rounded-xl border border-dashed border-[#ced0d4] p-3">
-          <p className="text-xs text-[#65676b]">
+        <div className="space-y-2 rounded-xl border border-dashed border-line p-3">
+          <p className="text-xs text-muted">
             Uma linha por item. Use <code>item | url | nota</code> ou cole de uma tabela.
           </p>
           <textarea
@@ -144,7 +149,7 @@ export function WishlistEditor({ items, onChange, disabled }: Props) {
             onChange={(e) => setPasteText(e.target.value)}
             placeholder={'Fone bluetooth\nLivro | https://… | edição capa dura'}
           />
-          <button type="button" className="btn-accent px-3 py-1.5 text-sm" onClick={applyPaste}>
+          <button type="button" className="btn-accent btn-sm" onClick={applyPaste}>
             Inserir
           </button>
         </div>

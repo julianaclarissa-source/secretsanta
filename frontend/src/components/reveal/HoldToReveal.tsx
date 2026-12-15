@@ -59,7 +59,7 @@ export function HoldToReveal({ assignment, loading, onFirstReveal, compact }: Pr
   if (!assignment) {
     return (
       <div
-        className={`rounded-xl border border-dashed border-[#ced0d4] bg-white text-sm text-muted ${
+        className={`rounded-xl border border-dashed border-line bg-snow/80 text-sm text-muted ${
           compact ? 'px-3 py-2' : 'p-4'
         }`}
       >
@@ -91,7 +91,7 @@ export function HoldToReveal({ assignment, loading, onFirstReveal, compact }: Pr
         {!firstDone && mode === 'scratch' && !scratching && (
           <button
             type="button"
-            className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,#e11d2e_0_10px,#0b5c3c_10px_20px)] text-xs font-extrabold text-white"
+            className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,#e86a6a_0_10px,#3d8f6e_10px_20px)] text-xs font-extrabold text-white shadow-depth"
             onClick={() => startFirstReveal()}
           >
             Raspe para revelar
