@@ -25,7 +25,8 @@ export async function issueVerificationEmail(profile: Profile): Promise<void> {
     createdAt: new Date(),
   });
   const env = getAppEnv();
-  const verifyUrl = `${env.frontendUrl.replace(/\/$/, "")}/verificar-email?token=${token}`;
+  // Link hits the API (not the SPA) so confirmation works even if Vercel deep-links 404.
+  const verifyUrl = `${env.apiPublicUrl.replace(/\/$/, "")}/api/auth/verify-email?token=${token}`;
   await sendVerificationEmail({
     toEmail: profile.email,
     nickname: profile.nickname,

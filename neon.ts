@@ -15,6 +15,12 @@ export default defineConfig({
           value: process.env.FRONTEND_URL ?? "http://localhost:5188",
           required: true,
         },
+        API_PUBLIC_URL: {
+          value:
+            process.env.API_PUBLIC_URL ??
+            "https://br-wild-sun-bgf4lter-api.compute.c-9.eu-central-1.aws.neon.tech",
+          required: true,
+        },
         EMAIL_FROM: {
           value: process.env.EMAIL_FROM ?? "Amigo Secreto <noreply@luaws.pl>",
           required: true,

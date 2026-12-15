@@ -13,6 +13,29 @@ import {
 
 export const authRoutes = new Hono();
 
+/** Email clients open this link; we verify then redirect into the SPA with a JWT in the hash. */
+authRoutes.get("/verify-email", async (c) => {
+  const env = getAppEnv();
+  const frontend = env.frontendUrl.replace(/\/$/, "");
+  const token = c.req.query("token") || "";
+  try {
+    const profile = await verifyEmailToken(token);
+    const access_token = await createAccessToken(profile.id, profile.email);
+    // Land on `/` (always served) — deep links like /verificar-email can 404 on Vercel without SPA rewrites.
+    const dest = `${frontend}/#access_token=${encodeURIComponent(access_token)}`;
+    return c.redirect(dest, 302);
+  } catch (err) {
+    const msg =
+      err instanceof HttpError
+        ? typeof err.detail === "string"
+          ? err.detail
+          : "Não foi possível confirmar o e-mail."
+        : "Não foi possível confirmar o e-mail.";
+    const dest = `${frontend}/?verify_error=${encodeURIComponent(msg)}`;
+    return c.redirect(dest, 302);
+  }
+});
+
 authRoutes.get("/providers", (c) => {
   const env = getAppEnv();
   return c.json({
@@ -101,7 +124,7 @@ authRoutes.post("/login", async (c) => {
 });
 
 authRoutes.post("/verify-email", async (c) => {
-  const body = await c.req.json<{ token?: string }>();
+  const body = await c.req.json<{ token?: string }>().catch(() => ({ token: "" }));
   const profile = await verifyEmailToken(body.token || "");
   const access_token = await createAccessToken(profile.id, profile.email);
   return c.json({

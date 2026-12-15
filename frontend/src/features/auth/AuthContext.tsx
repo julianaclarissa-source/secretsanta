@@ -79,6 +79,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           facebook: supabaseConfigured,
         })
       }
+      // Email verification redirect lands on `/#access_token=…`
+      const hash = window.location.hash.replace(/^#/, '')
+      if (hash.includes('access_token=')) {
+        const token = new URLSearchParams(hash).get('access_token')
+        if (token) {
+          setAuthToken(token)
+          window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        }
+      }
       if (supabaseConfigured && supabase) {
         const { data } = await supabase.auth.getSession()
         if (data.session?.access_token) {

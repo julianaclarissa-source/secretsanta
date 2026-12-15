@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { api } from '../../api/client'
 import { SeasonalEmojiSandbox } from '../../components/SeasonalEmojiSandbox'
@@ -92,12 +92,21 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [nickname, setNickname] = useState('')
   const [isSignup, setIsSignup] = useState(false)
+  const [searchParams] = useSearchParams()
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [pendingEmail, setPendingEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const verifyError = searchParams.get('verify_error')
+    if (verifyError) {
+      setOpen(true)
+      setError(verifyError)
+    }
+  }, [searchParams])
 
   useEffect(() => {
     if (!open) return

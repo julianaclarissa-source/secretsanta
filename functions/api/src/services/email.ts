@@ -7,8 +7,10 @@ export async function sendEmail(input: {
   toEmail: string;
   subject: string;
   html: string;
+  text?: string;
   template: string;
   userId?: string | null;
+  headers?: Record<string, string>;
 }) {
   const env = getAppEnv();
   const id = crypto.randomUUID();
@@ -34,19 +36,27 @@ export async function sendEmail(input: {
   }
 
   try {
+    const payload: Record<string, unknown> = {
+      from: env.emailFrom,
+      to: [input.toEmail],
+      subject: input.subject,
+      html: input.html,
+    };
+    if (input.text) payload.text = input.text;
+    if (input.headers) payload.headers = input.headers;
+
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.resendApiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from: env.emailFrom,
-        to: [input.toEmail],
-        subject: input.subject,
-        html: input.html,
-      }),
+      body: JSON.stringify(payload),
     });
+    if (!res.ok) {
+      const body = await res.text();
+      console.error("Resend error", res.status, body.slice(0, 500));
+    }
     await db
       .update(emailDeliveryLogs)
       .set({ status: res.ok ? "sent" : "failed" })
@@ -84,18 +94,31 @@ export async function sendVerificationEmail(input: {
   if (env.appEnv === "development" || env.appEnv === "test" || !env.resendApiKey) {
     console.info(`Verification link for ${input.toEmail}: ${input.verifyUrl}`);
   }
+  const name = input.nickname || "olá";
+  const text = [
+    `Olá ${name},`,
+    "",
+    "Confirme seu e-mail para ativar a conta no Amigo Secreto (Los Amigos Discretos):",
+    input.verifyUrl,
+    "",
+    "O link expira em 24 horas. Se você não criou esta conta, ignore esta mensagem.",
+  ].join("\n");
   await sendEmail({
     toEmail: input.toEmail,
-    subject: "Confirme seu e-mail — Amigo Secreto",
+    subject: "Confirme seu e-mail no Amigo Secreto",
+    text,
     html: `
-      <p>Olá ${input.nickname || ""}!</p>
-      <p>Para ativar sua conta no Amigo Secreto, confirme seu e-mail:</p>
+      <p>Olá ${name},</p>
+      <p>Confirme seu e-mail para ativar a conta no Amigo Secreto.</p>
       <p><a href="${input.verifyUrl}">Confirmar e-mail</a></p>
-      <p>Ou copie este link:<br/><code>${input.verifyUrl}</code></p>
-      <p>O link expira em 24 horas. Se você não criou esta conta, ignore esta mensagem.</p>
+      <p style="color:#666;font-size:13px">Se o botão não funcionar, abra este link:<br/>${input.verifyUrl}</p>
+      <p style="color:#666;font-size:13px">O link expira em 24 horas. Se você não criou esta conta, ignore esta mensagem.</p>
     `,
     template: "email_verification",
     userId: input.userId,
+    headers: {
+      "List-Unsubscribe": `<${env.frontendUrl.replace(/\/$/, "")}/login>`,
+    },
   });
 }
 

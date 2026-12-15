@@ -30,7 +30,13 @@ APP_ENV=production   # só na Function de produção — senão o envio continua
 
 Qualquer endereço `@luaws.pl` funciona depois da verificação (ex.: `noreply@`, `amigo@`). O From tem de bater com o domínio verificado no Resend.
 
-Cadastro por e-mail exige confirmação: a API envia um link ` /verificar-email?token=… ` (From `noreply@luaws.pl`). Contas antigas já entram como verificadas.
+Cadastro por e-mail exige confirmação: o link aponta para a API (`/api/auth/verify-email?token=…`), que redireciona para o app. Contas antigas já entram como verificadas.
+
+**Entrega / spam:** o SPF do apex `luaws.pl` hoje é só `home.pl`. Resend assina via DKIM e usa `send.luaws.pl` (SPF `amazonses.com`). Para alinhar melhor com Gmail, no DNS do apex atualize o TXT SPF para incluir os dois:
+
+`v=spf1 ip4:46.242.242.81 include:_spf.home.pl include:amazonses.com ~all`
+
+(um único registro SPF por domínio). Marque o remetente como confiável na primeira mensagem.
 
 ## Desenvolvimento local
 

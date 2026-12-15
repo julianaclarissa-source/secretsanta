@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { AuthProvider, useAuth } from './features/auth/AuthContext'
 import { LoginPage } from './features/auth/LoginPage'
@@ -19,10 +19,14 @@ import { InviteAcceptPage } from './features/groups/InviteAcceptPage'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) {
     return <div className="grid min-h-screen place-items-center text-ink/60">Carregando…</div>
   }
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) {
+    const q = location.search || ''
+    return <Navigate to={`/login${q}`} replace />
+  }
   return children
 }
 
