@@ -17,3 +17,4 @@ htmlcov/
 *.egg-info/
 .mypy_cache/
 .venv/
+.neon

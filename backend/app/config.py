@@ -4,7 +4,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env.local"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     app_env: str = "development"  # development | staging | production | test
     app_name: str = "Amigo Secreto"
@@ -12,6 +16,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5188,http://127.0.0.1:5188"
 
     database_url: str = "sqlite:///./amigo_secreto.db"
+    # Neon unpooled URL preferred for long-lived SQLAlchemy connections when set
+    database_url_unpooled: str | None = None
 
     supabase_url: str = ""
     supabase_anon_key: str = ""
