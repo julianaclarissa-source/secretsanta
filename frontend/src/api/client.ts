@@ -25,7 +25,20 @@ export async function api<T>(
   }
   if (authToken) headers.set('Authorization', `Bearer ${authToken}`)
 
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers })
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...options, headers })
+  } catch (err) {
+    const hint =
+      `Não foi possível falar com a API (${API_URL}). ` +
+      `Confira VITE_API_URL no Vercel e CORS_ORIGIN na Neon Function ` +
+      `(inclua a URL do site, ex. https://seu-app.vercel.app).`
+    throw Object.assign(new Error(hint), {
+      status: 0,
+      detail: hint,
+      cause: err,
+    })
+  }
   if (!res.ok) {
     let body: unknown = await res.text()
     try {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api/client'
 import type { Group, Member } from '../../api/types'
+import { DateTimeField } from '../../components/DateTimeField'
 import {
   formatDateTime,
   getDateFormat,
@@ -405,14 +406,12 @@ export function AdminPage() {
                 </label>
                 <label className="text-sm">
                   Data do sorteio
-                  <input
-                    type="datetime-local"
-                    className="field mt-1 disabled:cursor-not-allowed disabled:bg-frost disabled:text-muted"
+                  <DateTimeField
                     value={toDatetimeLocalValue(current.draw_at)}
                     disabled={drawAtLocked}
-                    onChange={(e) =>
+                    onChange={(local) =>
                       saveSettings({
-                        draw_at: e.target.value ? new Date(e.target.value).toISOString() : null,
+                        draw_at: local ? new Date(local).toISOString() : null,
                       })
                     }
                   />
@@ -424,13 +423,11 @@ export function AdminPage() {
                 </label>
                 <label className="text-sm">
                   Data da entrega
-                  <input
-                    type="datetime-local"
-                    className="field mt-1"
+                  <DateTimeField
                     value={toDatetimeLocalValue(current.delivery_at)}
-                    onChange={(e) =>
+                    onChange={(local) =>
                       saveSettings({
-                        delivery_at: e.target.value ? new Date(e.target.value).toISOString() : null,
+                        delivery_at: local ? new Date(local).toISOString() : null,
                       })
                     }
                   />
@@ -481,20 +478,34 @@ export function AdminPage() {
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-frost px-3 py-2 text-sm">
-                      Status: <b>{current.status}</b> · Convite: <b>{current.invite_code}</b> · link{' '}
-                      <a className="text-pine underline" href={inviteUrl}>
-                        {inviteUrl}
-                      </a>
-                      {' · '}
-                      <a
-                        className="text-pine underline"
-                        href={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(inviteUrl)}`}
-                        target="_blank"
-                        rel="noreferrer"
+                    <div className="space-y-2 rounded-xl bg-frost px-3 py-2 text-sm">
+                      <p>
+                        Status: <b>{current.status}</b> · Convite: <b>{current.invite_code}</b> · link{' '}
+                        <a className="text-pine underline" href={inviteUrl}>
+                          {inviteUrl}
+                        </a>
+                        {' · '}
+                        <a
+                          className="text-pine underline"
+                          href={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(inviteUrl)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          QR Code
+                        </a>
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-accent btn-sm"
+                        onClick={() =>
+                          document.getElementById('admin-email-invites')?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          })
+                        }
                       >
-                        QR Code
-                      </a>
+                        Enviar convite por e-mail
+                      </button>
                     </div>
                   )}
                 </div>
@@ -632,11 +643,12 @@ export function AdminPage() {
             </ul>
           </section>
 
-          <section className="panel p-5">
+          <section id="admin-email-invites" className="panel scroll-mt-24 p-5">
             <h2 className="font-display text-xl">Convidar por e-mail ou telefone</h2>
             <p className="mt-1 text-sm text-muted">
-              Cole e-mails e telefones (um por linha), valide a lista e envie os links de convite para
-              que as pessoas entrem no grupo antes do sorteio.
+              Sim — cole e-mails (e opcionalmente telefones), um por linha, valide e clique em{' '}
+              <b>Enviar válidos</b>. Quem já tem conta recebe notificação/e-mail com o link; os
+              demais usam o link ou o código do grupo.
             </p>
             <textarea
               className="field mt-3 text-sm"

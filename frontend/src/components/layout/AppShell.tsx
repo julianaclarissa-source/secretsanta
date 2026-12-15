@@ -62,7 +62,34 @@ export function AppShell() {
             )}
           </nav>
 
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
+            {user && (
+              <Link
+                to="/perfil"
+                className="flex max-w-[10rem] items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-frost sm:max-w-[14rem]"
+                title={user.email || user.nickname}
+              >
+                {user.photo_url ? (
+                  <img
+                    src={user.photo_url}
+                    alt=""
+                    className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line"
+                  />
+                ) : (
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mist text-xs font-bold text-pine">
+                    {(user.nickname || user.email || '?').slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden min-w-0 sm:block">
+                  <span className="block truncate text-sm font-semibold text-ink">
+                    {user.nickname || 'Participante'}
+                  </span>
+                  {user.email && (
+                    <span className="block truncate text-[11px] text-muted">{user.email}</span>
+                  )}
+                </span>
+              </Link>
+            )}
             <Link
               to="/sino"
               className="relative rounded-lg px-2.5 py-1.5 text-sm font-semibold text-muted transition hover:bg-frost hover:text-ink"

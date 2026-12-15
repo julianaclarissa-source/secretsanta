@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { DateTimeField } from './DateTimeField'
 
 export type GroupFormValues = {
   name: string
@@ -68,20 +69,16 @@ export function GroupFormModal({
           </label>
           <label className="block text-sm">
             Data do sorteio (opcional)
-            <input
-              type="datetime-local"
-              className="field mt-1"
+            <DateTimeField
               value={form.draw_at}
-              onChange={(e) => setForm({ ...form, draw_at: e.target.value })}
+              onChange={(draw_at) => setForm({ ...form, draw_at })}
             />
           </label>
           <label className="block text-sm">
             Data da entrega do presente (opcional)
-            <input
-              type="datetime-local"
-              className="field mt-1"
+            <DateTimeField
               value={form.delivery_at}
-              onChange={(e) => setForm({ ...form, delivery_at: e.target.value })}
+              onChange={(delivery_at) => setForm({ ...form, delivery_at })}
             />
           </label>
           {error && <p className="text-sm text-berryDeep">{error}</p>}
